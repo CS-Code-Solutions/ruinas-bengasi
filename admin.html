@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <script src="js/anti-flicker.js?v=19"></script>
+  <script src="js/anti-flicker.js?v=20"></script>
   <title>Comando ADM | Ruínas Bengasi Airsoft</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Black+Ops+One&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=19">
-  <link rel="stylesheet" href="css/admin.css?v=19">
+  <link rel="stylesheet" href="css/style.css?v=20">
+  <link rel="stylesheet" href="css/admin.css?v=20">
 </head>
 <body class="admin-page-body">
   <!-- Cabeçalho apenas quando o painel autenticado estiver aberto -->
@@ -273,14 +273,25 @@
             <h2>Apoiadores e Lojistas (Aprovar / Excluir / Códigos)</h2>
           </div>
           <button type="button" id="btnToggleFormLojista" class="btn-secondary" data-target-form="formNovoCodigoLojista">
-            + Cadastrar Código Lojista
+            + Cadastrar Lojista / Código
           </button>
         </div>
 
-        <form id="formNovoCodigoLojista" class="alistamento-form hidden" style="margin-bottom:18px;">
-          <input type="text" id="nomeNovoLojista" placeholder="Nome do Lojista Cadastrado" required>
-          <input type="text" id="codigoNovoLojista" placeholder="Código de Acesso (ex: LOJA01)" required>
-          <button type="submit" class="btn-secondary">Salvar Código Lojista</button>
+        <form id="formNovoCodigoLojista" class="hidden" style="margin-bottom:18px;">
+          <div class="alistamento-form">
+            <input type="text" id="nomeNovoLojista" placeholder="Nome da Loja / Lojista" required>
+            <input type="text" id="codigoNovoLojista" placeholder="Código de Acesso (ex: LOJA01)" required>
+            <input type="tel" id="whatsNovoLojista" placeholder="WhatsApp (ex: 51999999999)">
+          </div>
+          <div class="form-group" style="margin-top:10px;">
+            <label for="descricaoNovoLojista">Descrição do Lojista / Produtos no Campo</label>
+            <textarea id="descricaoNovoLojista" rows="2" placeholder="Ex: Estaremos no campo com BBs 0.28g, Green Gas e manutenção!" required></textarea>
+          </div>
+          <div class="form-group">
+            <label for="imagemNovoLojista">Foto / Banner do Lojista (Compactação automática)</label>
+            <input type="file" id="imagemNovoLojista" accept="image/*" required>
+          </div>
+          <button type="submit" class="btn-secondary">Salvar e Publicar Card do Lojista</button>
         </form>
 
         <div id="listaGestaoApoiadores" class="supporters-grid"></div>
@@ -401,8 +412,8 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-  <script src="js/firebase-config.js?v=19"></script>
-  <script src="js/utils.js?v=19"></script>
-  <script src="js/admin.js?v=19"></script>
+  <script src="js/firebase-config.js?v=20"></script>
+  <script src="js/utils.js?v=20"></script>
+  <script src="js/admin.js?v=20"></script>
 </body>
 </html>
