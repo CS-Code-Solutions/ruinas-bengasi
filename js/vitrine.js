@@ -22,8 +22,8 @@ document.addEventListener('DOMContentLoaded', () => {
   let lojistasAutorizadosCache = [];
 
   let configAtualCache = {
-    titulo: 'Sábado 12/12/26 (Manhã)',
-    dataJogo: '',
+    titulo: 'Sábado 19/12/2026 (Manhã)',
+    dataJogo: '19/12/2026',
     horaPortao: '07h30',
     horaBriefing: '08h15',
     horaGame: '08h30 às 12h00',
@@ -35,6 +35,16 @@ document.addEventListener('DOMContentLoaded', () => {
     limiteVagas: VAGAS_BASE_PADRAO,
     limiteMaximoJogadores: 70
   };
+
+  function formatarDataExibicao(valorData) {
+    const raw = String(valorData || '').trim();
+    if (!raw) return '19/12/2026';
+    const isoMatch = /^(\d{4})-(\d{2})-(\d{2})$/.exec(raw);
+    if (isoMatch) {
+      return `${isoMatch[3]}/${isoMatch[2]}/${isoMatch[1]}`;
+    }
+    return raw;
+  }
 
   function obterTetoPorFaccao() {
     const tetoTotal = Number(limiteMaximoTotalJogadores) || 0;
@@ -153,7 +163,7 @@ document.addEventListener('DOMContentLoaded', () => {
     btnCompartilharWpp.dataset.bound = 'true';
     btnCompartilharWpp.addEventListener('click', () => {
       const urlBase = window.location.href.split('#')[0].split('?')[0];
-      const tituloAtual = document.getElementById('jogoTitulo')?.textContent || 'Lista Aberta';
+      const tituloAtual = document.getElementById('jogoTitulo')?.textContent || 'Lista Aberta — 19/12/2026';
       const texto = encodeURIComponent(
         `*LISTA ABERTA — RUÍNAS BENGASI AIRSOFT*\n` +
         `${tituloAtual}\n` +
@@ -281,7 +291,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     if (badgeDataEl) {
-      badgeDataEl.textContent = configAtualCache.dataJogo || 'ATIVA';
+      badgeDataEl.textContent = formatarDataExibicao(configAtualCache.dataJogo || '19/12/2026');
     }
 
     if (descExtraEl) {
@@ -368,10 +378,11 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function pertenceAoJogoAtual(item) {
-    const dataJogoAtual = String(configAtualCache.dataJogo || configAtualCache.listaAtivaData || '').trim();
+    const dataJogoAtual = formatarDataExibicao(configAtualCache.dataJogo || configAtualCache.listaAtivaData || '19/12/2026');
     if (!dataJogoAtual) return true;
     const dataItem = String(item.dataJogo || item.cicloData || '').trim();
-    return !dataItem || dataItem === dataJogoAtual;
+    if (!dataItem) return true;
+    return formatarDataExibicao(dataItem) === dataJogoAtual;
   }
 
   function renderizarCardsApoiadoresELojistas() {
@@ -566,7 +577,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (btnSubmit) btnSubmit.disabled = true;
 
       try {
-        const dataJogoAtual = String(configAtualCache.dataJogo || configAtualCache.listaAtivaData || '').trim();
+        const dataJogoAtual = formatarDataExibicao(configAtualCache.dataJogo || configAtualCache.listaAtivaData || '19/12/2026');
 
         if (tipo === 'lojista') {
           if (!codigo) {
