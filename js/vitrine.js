@@ -446,6 +446,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   db.collection('apoiadores')
+    .where('aprovado', '==', true)
     .onSnapshot(
       (snap) => {
         apoiadoresCache = snap.docs.map((doc) => ({
