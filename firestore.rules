@@ -1,0 +1,43 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isAdmin() {
+      return request.auth != null &&
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid)) &&
+        get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.ativo == true;
+    }
+
+    match /inscricoes_jogo/{docId} {
+      allow read: if true;
+      allow create: if request.resource.data.nome is string
+        && request.resource.data.nome.size() > 0
+        && request.resource.data.nome.size() <= 60
+        && (request.resource.data.faccao == 'PMC' || request.resource.data.faccao == 'EXERCITO')
+        && request.resource.data.pago == false;
+      allow update, delete: if isAdmin();
+    }
+
+    match /apoiadores/{docId} {
+      allow read: if resource.data.aprovado == true || isAdmin();
+      allow create: if request.resource.data.nomeLoja is string
+        && request.resource.data.servico is string
+        && request.resource.data.aprovado is bool;
+      allow update, delete: if isAdmin();
+    }
+
+    match /lojistas_autorizados/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /albuns/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /admins/{uid} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+      allow write: if false;
+    }
+  }
+}
