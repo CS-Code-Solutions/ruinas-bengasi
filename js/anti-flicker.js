@@ -26,12 +26,10 @@
 
   // Regras CSS injetadas antes do primeiro paint
   const cssAntiFlicker = `
-    html:not(.af-is-admin) .admin-only-item,
-    html:not(.af-is-admin) .btn-adm-nav {
+    html:not(.af-is-admin) .admin-only-item {
       display: none !important;
     }
-    html.af-is-admin .admin-only-item,
-    html.af-is-admin .btn-adm-nav {
+    html.af-is-admin .admin-only-item {
       display: inline-flex !important;
     }
     html.af-locked body {
