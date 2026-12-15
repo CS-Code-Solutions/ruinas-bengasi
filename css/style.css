@@ -160,8 +160,7 @@ code {
   justify-content: space-between;
   align-items: center;
   min-height: 60px;
-  gap: 12px;
-  flex-wrap: wrap;
+  gap: 8px;
 }
 
 .nav-links,
@@ -169,18 +168,22 @@ code {
   display: flex;
   align-items: center;
   gap: 8px;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   width: 100%;
   justify-content: space-between;
 }
 
 .nav-links a,
 .nav-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   padding: 8px 14px;
-  border-radius: 6px;
+  border-radius: 8px;
   font-weight: 700;
   font-size: 0.9rem;
   color: var(--text-secondary);
+  white-space: nowrap;
   transition: all 0.2s;
 }
 
@@ -195,6 +198,7 @@ code {
 .btn-adm-nav {
   border: 1px solid var(--accent-gold);
   color: var(--accent-gold) !important;
+  background: rgba(197, 155, 89, 0.08);
 }
 
 .btn-adm-nav:hover {
@@ -769,6 +773,19 @@ input:focus, select:focus, textarea:focus {
 }
 
 @media (max-width: 768px) {
+  .container {
+    padding: 0 12px;
+  }
+  .nav-links,
+  .nav-below-video {
+    gap: 6px;
+  }
+  .nav-links a,
+  .nav-link {
+    flex: 1 1 0;
+    padding: 8px 6px;
+    font-size: 0.78rem;
+  }
   .alistamento-form {
     grid-template-columns: 1fr;
   }
