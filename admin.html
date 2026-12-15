@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <script src="js/anti-flicker.js?v=6"></script>
+  <script src="js/anti-flicker.js?v=8"></script>
   <title>Comando ADM | Ruínas Bengasi Airsoft</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Black+Ops+One&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=6">
-  <link rel="stylesheet" href="css/admin.css?v=6">
+  <link rel="stylesheet" href="css/style.css?v=8">
+  <link rel="stylesheet" href="css/admin.css?v=8">
 </head>
 <body class="admin-page-body">
   <!-- Cabeçalho apenas quando o painel autenticado estiver aberto -->
@@ -30,7 +30,7 @@
   </header>
 
   <main class="container">
-    <!-- Tela de Login Isolada com Fundo e Caixa com Efeito de Borda -->
+    <!-- Tela de Login Isolada -->
     <section id="loginBox" class="login-stage">
       <div class="login-card-glow">
         <div class="login-card-inner">
@@ -67,21 +67,140 @@
 
     <!-- Painel Autenticado do Administrador -->
     <div id="painelAdm" class="hidden">
-      <!-- 1. Controle de Pagamentos -->
+      <!-- 1. Nova Lista por Dia Específico + Especificação + Branding Ativo -->
       <section class="briefing-card">
         <div class="briefing-header">
           <div>
-            <span class="badge-live">FINANCEIRO &amp; LISTA</span>
+            <span class="badge-live">CICLO DE JOGO &amp; BRANDING</span>
+            <h2>Criar Lista para Dia Específico &amp; Especificação do Jogo</h2>
+          </div>
+        </div>
+
+        <form id="formConfigJogoDia">
+          <div class="alistamento-form">
+            <div class="form-group" style="flex:1; min-width:190px;">
+              <label for="dataEspecificaJogo">Data do Jogo</label>
+              <input type="date" id="dataEspecificaJogo" required>
+            </div>
+            <div class="form-group" style="flex:2; min-width:220px;">
+              <label for="tituloListaJogo">Título / Turno da Lista</label>
+              <input type="text" id="tituloListaJogo" placeholder="Ex: Sábado 19/12/26 (Manhã)" required>
+            </div>
+            <div class="form-group" style="flex:1; min-width:200px;">
+              <label for="selectBrandingJogo">Branding do Jogo (Após Posicionamento)</label>
+              <select id="selectBrandingJogo">
+                <option value="PMC Mercenário vs Exército Militar">PMC Mercenário vs Exército Militar</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="alistamento-form" style="margin-top:6px;">
+            <div class="form-group" style="flex:1; min-width:140px;">
+              <label for="horaPortaoInput">Portão</label>
+              <input type="text" id="horaPortaoInput" value="07h30" required>
+            </div>
+            <div class="form-group" style="flex:1; min-width:140px;">
+              <label for="horaBriefingInput">Briefing</label>
+              <input type="text" id="horaBriefingInput" value="08h15" required>
+            </div>
+            <div class="form-group" style="flex:1; min-width:170px;">
+              <label for="horaGameInput">Horário do Game</label>
+              <input type="text" id="horaGameInput" value="08h30 às 12h00" required>
+            </div>
+          </div>
+
+          <div class="form-group" style="margin-top:8px;">
+            <label for="especificacaoJogoInput">Especificação do Jogo (Regras, missão, FPS/Joule, posicionamento)</label>
+            <textarea
+              id="especificacaoJogoInput"
+              rows="3"
+              placeholder="Ex: Missão de tomada de setores nas ruínas. Após o posicionamento das facções na lista, o branding oficial será aplicado para definição de fardamento/braçadeira."
+              required
+            ></textarea>
+          </div>
+
+          <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:8px;">
+            <button type="submit" id="btnSalvarConfigJogo" class="btn-secondary">
+              Salvar Especificação e Branding
+            </button>
+            <button type="button" id="btnArquivarENovaLista" class="btn-primary">
+              Arquivar Lista Atual no Histórico e Abrir Nova Lista
+            </button>
+          </div>
+        </form>
+
+        <!-- Cadastrar Novo Branding -->
+        <div style="margin-top:22px; padding-top:18px; border-top:1px solid var(--border-color);">
+          <h3 style="margin-bottom:10px;">Cadastrar Novo Branding para Jogos</h3>
+          <form id="formNovoBranding">
+            <div class="alistamento-form">
+              <input type="text" id="nomeNovoBranding" placeholder="Nome do Branding (ex: Operação Benghazi CQB)" required>
+              <input type="text" id="descricaoNovoBranding" placeholder="Resumo / Identidade (ex: Facção Verde vs Areia)" required>
+              <input type="file" id="imagemNovoBranding" accept="image/*" required>
+              <button type="submit" class="btn-outline">Salvar Branding</button>
+            </div>
+          </form>
+          <div id="listaBrandingsCadastrados" class="supporters-grid" style="margin-top:14px;"></div>
+        </div>
+      </section>
+
+      <!-- 2. Controle de Pagamentos e Lista Atual -->
+      <section class="briefing-card">
+        <div class="briefing-header">
+          <div>
+            <span class="badge-live">FINANCEIRO &amp; LISTA ATUAL</span>
             <h2>Confirmar Pagamentos (💰)</h2>
           </div>
-          <button type="button" id="btnLimparLista" class="btn-outline" style="border-color:#ef4444; color:#ef4444;">
-            Zerar Lista para Novo Jogo
-          </button>
         </div>
         <div id="listaGestaoJogadores"></div>
       </section>
 
-      <!-- 2. Apoiadores e Lojistas -->
+      <!-- 3. Cadastrar Benefícios com Imagem ou Vídeo -->
+      <section class="briefing-card">
+        <div class="briefing-header">
+          <div>
+            <span class="badge-live">VANTAGENS &amp; MÍDIA</span>
+            <h2>Cadastrar Benefícios (Imagem ou Vídeo)</h2>
+          </div>
+        </div>
+
+        <form id="formBeneficio">
+          <div class="alistamento-form">
+            <input type="text" id="tituloBeneficio" placeholder="Título do Benefício (ex: Recarga HPA / Sorteio / Combo)" required>
+            <select id="tipoMidiaBeneficio" required>
+              <option value="IMAGEM">Mídia: Imagem (Base64 Compactado)</option>
+              <option value="VIDEO_URL">Mídia: Link / Caminho de Vídeo MP4</option>
+              <option value="VIDEO_ARQUIVO">Mídia: Upload Vídeo Curto (até 700 KB)</option>
+            </select>
+          </div>
+
+          <div class="form-group" style="margin-top:10px;">
+            <label for="descricaoBeneficio">Descrição do Benefício</label>
+            <textarea id="descricaoBeneficio" rows="2" placeholder="Descreva o benefício para os operadores..." required></textarea>
+          </div>
+
+          <div id="blocoUploadImagemBeneficio" class="form-group">
+            <label for="arquivoImagemBeneficio">Selecionar Imagem do Benefício</label>
+            <input type="file" id="arquivoImagemBeneficio" accept="image/*">
+          </div>
+
+          <div id="blocoUrlVideoBeneficio" class="form-group hidden">
+            <label for="urlVideoBeneficio">URL ou Caminho do Vídeo (ex: videos/beneficio-1.mp4)</label>
+            <input type="text" id="urlVideoBeneficio" placeholder="videos/beneficio-1.mp4 ou https://...">
+          </div>
+
+          <div id="blocoArquivoVideoBeneficio" class="form-group hidden">
+            <label for="arquivoVideoBeneficio">Selecionar Vídeo Curto (MP4/WEBM)</label>
+            <input type="file" id="arquivoVideoBeneficio" accept="video/mp4,video/webm">
+          </div>
+
+          <button type="submit" id="btnSalvarBeneficio" class="btn-primary">Publicar Benefício</button>
+        </form>
+
+        <div id="listaBeneficiosAdmin" class="supporters-grid" style="margin-top:18px;"></div>
+      </section>
+
+      <!-- 4. Apoiadores e Lojistas -->
       <section class="briefing-card">
         <h2>Apoiadores e Lojistas (Aprovar / Excluir / Códigos)</h2>
         <form id="formNovoCodigoLojista" class="alistamento-form" style="margin-bottom:18px;">
@@ -92,7 +211,7 @@
         <div id="listaGestaoApoiadores" class="supporters-grid"></div>
       </section>
 
-      <!-- 3. Criar Álbum com Fotos em Base64 -->
+      <!-- 5. Criar Álbum com Fotos em Base64 -->
       <section class="briefing-card">
         <h2>Criar Novo Álbum (Compactação Automática Base64)</h2>
         <form id="formCriarAlbum">
@@ -111,6 +230,17 @@
           <small id="statusCompactacao" style="color:#fbbf24; display:block; margin-bottom:10px;"></small>
           <button type="submit" id="btnSalvarAlbum" class="btn-primary">Publicar Álbum</button>
         </form>
+      </section>
+
+      <!-- 6. Histórico de Jogos / Listas Antigas -->
+      <section class="briefing-card">
+        <div class="briefing-header">
+          <div>
+            <span class="badge-live">ARQUIVO DE PARTIDAS</span>
+            <h2>Histórico de Jogos e Listas Antigas</h2>
+          </div>
+        </div>
+        <div id="listaHistoricoJogos"></div>
       </section>
     </div>
   </main>
@@ -139,8 +269,8 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-  <script src="js/firebase-config.js?v=6"></script>
-  <script src="js/utils.js?v=6"></script>
-  <script src="js/admin.js?v=6"></script>
+  <script src="js/firebase-config.js?v=8"></script>
+  <script src="js/utils.js?v=8"></script>
+  <script src="js/admin.js?v=8"></script>
 </body>
 </html>
