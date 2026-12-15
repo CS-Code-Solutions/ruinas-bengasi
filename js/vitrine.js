@@ -23,13 +23,28 @@ document.addEventListener('DOMContentLoaded', () => {
     brandingSelecionado: 'PMC Mercenário vs Exército Militar'
   };
 
-  // 0. Controle do Banner em Vídeo MP4 (trava no último frame até atualizar ou clicar, sem botão sobreposto)
+  // 0. Controle do Banner em Vídeo MP4 (mobile: video_vertical_logo_completo.mp4 | desktop: banner-bengasi.mp4)
   const videoFrame = document.getElementById('videoBannerFrame') || document.querySelector('.video-banner-frame');
   const videoEl = document.getElementById('bannerVideoMp4');
   const videoSkeleton = document.getElementById('videoSkeleton');
 
+  function aplicarFonteBannerResponsiva() {
+    if (!videoEl) return;
+    const isMobile = window.innerWidth < 640;
+    const srcMobile = videoEl.dataset.srcMobile || 'videos/video_vertical_logo_completo.mp4';
+    const srcDesktop = videoEl.dataset.srcDesktop || 'videos/banner-bengasi.mp4';
+    const alvo = isMobile ? srcMobile : srcDesktop;
+
+    if (videoEl.getAttribute('src') !== alvo) {
+      videoEl.setAttribute('src', alvo);
+      videoEl.load();
+      videoEl.play().catch(() => {});
+    }
+  }
+
   if (videoEl && videoFrame) {
     videoEl.loop = false;
+    aplicarFonteBannerResponsiva();
 
     const marcarVideoPronto = () => {
       videoFrame.classList.add('has-video');
@@ -57,6 +72,7 @@ document.addEventListener('DOMContentLoaded', () => {
     videoEl.addEventListener('canplay', marcarVideoPronto);
     videoEl.addEventListener('error', marcarVideoIndisponivel);
     videoEl.addEventListener('ended', travarNoUltimoFrame);
+    window.addEventListener('resize', aplicarFonteBannerResponsiva);
 
     if (videoEl.readyState >= 2) {
       marcarVideoPronto();
