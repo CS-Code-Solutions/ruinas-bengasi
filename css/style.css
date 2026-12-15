@@ -34,6 +34,7 @@ body {
   color: var(--text-primary);
   line-height: 1.5;
   min-height: 100vh;
+  padding-bottom: 72px;
   background-image: radial-gradient(rgba(197, 155, 89, 0.06) 1px, transparent 0);
   background-size: 24px 24px;
 }
@@ -49,6 +50,13 @@ a {
   text-decoration: none;
 }
 
+code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  background: rgba(255, 255, 255, 0.06);
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+
 .container {
   width: 100%;
   max-width: 1120px;
@@ -60,97 +68,20 @@ a {
   display: none !important;
 }
 
-/* Header & Navegação */
-.topbar {
-  background: rgba(13, 15, 16, 0.92);
-  backdrop-filter: blur(10px);
-  border-bottom: 1px solid var(--border-color);
-  position: sticky;
-  top: 0;
-  z-index: 50;
+.w-full {
+  width: 100%;
 }
 
-.topbar-inner {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  min-height: 76px;
-  gap: 12px;
-  flex-wrap: wrap;
+/* Banner MP4 no topo */
+.hero-video-stage {
+  width: 100%;
+  max-width: 1120px;
+  margin: 14px auto 0;
+  padding: 0 16px;
 }
 
-.brand {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.brand-logo {
-  width: 52px;
-  height: 52px;
-  object-fit: contain;
-  border-radius: 50%;
-  background: #141719;
-  padding: 3px;
-  border: 1px solid rgba(197, 155, 89, 0.35);
-  box-shadow: 0 0 12px rgba(0, 0, 0, 0.55);
-}
-
-.brand-tag {
-  font-size: 0.7rem;
-  color: var(--accent-gold);
-  display: block;
-}
-
-.brand h1 {
-  font-size: 1.35rem;
-  line-height: 1.1;
-}
-
-.nav-links {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  flex-wrap: wrap;
-}
-
-.nav-link {
-  padding: 8px 14px;
-  border-radius: 6px;
-  font-weight: 600;
-  font-size: 0.9rem;
-  color: var(--text-secondary);
-  transition: all 0.2s;
-}
-
-.nav-link:hover, .nav-link.active {
-  color: var(--text-primary);
-  background: var(--bg-card);
-}
-
-.btn-outline {
-  padding: 8px 14px;
-  border: 1px solid var(--accent-gold);
-  color: var(--accent-gold);
-  border-radius: 6px;
-  font-weight: 700;
-  font-size: 0.85rem;
-  background: transparent;
-  cursor: pointer;
-  transition: all 0.2s;
-}
-
-.btn-outline:hover {
-  background: var(--accent-gold);
-  color: #111;
-}
-
-/* Banner Principal com Vídeo MP4 (Trava no último frame + Skeleton) */
-.hero-banner {
-  margin-top: 18px;
-}
-
-.video-banner-frame {
+.video-banner-frame,
+.hero-video-frame {
   position: relative;
   width: 100%;
   aspect-ratio: 16 / 9;
@@ -162,16 +93,26 @@ a {
   cursor: pointer;
 }
 
+.img-skeleton,
 .video-skeleton {
   position: absolute;
   inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Black Ops One', cursive;
+  font-size: 0.85rem;
+  letter-spacing: 0.06em;
+  color: var(--accent-gold);
   background: linear-gradient(90deg, #14181c 25%, #1e242a 50%, #14181c 75%);
   background-size: 200% 100%;
   animation: shimmerSkeleton 1.4s infinite linear;
   z-index: 1;
 }
 
-.video-banner-frame.has-video .video-skeleton {
+.video-banner-frame.has-video .img-skeleton,
+.video-banner-frame.has-video .video-skeleton,
+.video-banner-frame.has-video .video-fallback-overlay {
   display: none;
 }
 
@@ -180,6 +121,7 @@ a {
   100% { background-position: -200% 0; }
 }
 
+.video-banner-media,
 .hero-video-mp4 {
   position: relative;
   z-index: 2;
@@ -189,45 +131,119 @@ a {
   display: block;
 }
 
-.hero-video-overlay {
+.hero-logo-corner {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 4;
+  display: inline-flex;
+  align-items: center;
+}
+
+.brand-logo {
+  width: 54px;
+  height: 54px;
+  object-fit: contain;
+  border-radius: 50%;
+  background: rgba(13, 15, 16, 0.75);
+  padding: 3px;
+  border: 1px solid rgba(197, 155, 89, 0.45);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.65);
+}
+
+.video-fallback-overlay {
   position: absolute;
   inset: 0;
   z-index: 3;
-  background: linear-gradient(180deg, rgba(13, 15, 16, 0.14) 0%, rgba(13, 15, 16, 0.62) 100%);
+  background: linear-gradient(180deg, rgba(13, 15, 16, 0.45) 0%, rgba(13, 15, 16, 0.85) 100%);
   display: flex;
   flex-direction: column;
-  justify-content: flex-end;
-  align-items: flex-start;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
   padding: 20px;
-  pointer-events: none;
+  gap: 8px;
+  color: var(--text-secondary);
+  font-size: 0.9rem;
 }
 
-.hero-kicker {
-  font-family: 'Black Ops One', cursive;
-  font-size: 0.78rem;
-  letter-spacing: 0.08em;
-  color: var(--accent-gold);
-  background: rgba(13, 15, 16, 0.78);
-  border: 1px solid rgba(197, 155, 89, 0.45);
-  padding: 4px 10px;
+/* Header & Navegação */
+.topbar,
+.sub-menu-bar {
+  background: rgba(13, 15, 16, 0.94);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--border-color);
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  margin-top: 10px;
+}
+
+.topbar-inner {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-height: 60px;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.nav-links,
+.nav-below-video {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  width: 100%;
+  justify-content: space-between;
+}
+
+.nav-links a,
+.nav-link {
+  padding: 8px 14px;
   border-radius: 6px;
-  margin-bottom: 8px;
+  font-weight: 700;
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+  transition: all 0.2s;
 }
 
-.hero-headline {
-  font-family: 'Black Ops One', cursive;
-  font-size: clamp(1.35rem, 3.4vw, 2.3rem);
-  line-height: 1.1;
-  color: #ffffff;
-  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.85);
-  max-width: 680px;
+.nav-links a:hover,
+.nav-links a.active,
+.nav-link:hover,
+.nav-link.active {
+  color: var(--text-primary);
+  background: var(--bg-card);
 }
 
-.hero-sub {
-  margin-top: 6px;
-  font-size: 0.92rem;
-  color: #e5e7eb;
-  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.9);
+.btn-adm-nav {
+  border: 1px solid var(--accent-gold);
+  color: var(--accent-gold) !important;
+}
+
+.btn-adm-nav:hover {
+  background: var(--accent-gold) !important;
+  color: #111 !important;
+}
+
+.btn-outline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 14px;
+  border: 1px solid var(--accent-gold);
+  color: var(--accent-gold);
+  border-radius: 8px;
+  font-weight: 700;
+  font-size: 0.88rem;
+  background: transparent;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.btn-outline:hover {
+  background: var(--accent-gold);
+  color: #111;
 }
 
 /* Imagens e Skeleton Loading com fade-in suave */
@@ -283,119 +299,123 @@ a {
   justify-content: space-between;
   align-items: center;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: 12px;
   margin-bottom: 16px;
 }
 
+.briefing-header h2,
+.briefing-header h3 {
+  margin-top: 4px;
+}
+
 .badge-live {
+  display: inline-block;
   background: rgba(197, 155, 89, 0.15);
   color: var(--accent-gold);
   border: 1px solid rgba(197, 155, 89, 0.4);
   padding: 4px 10px;
   border-radius: 999px;
-  font-size: 0.75rem;
-  font-weight: 700;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
 }
 
-.schedule-grid {
+.briefing-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-  gap: 12px;
-  margin-bottom: 16px;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 14px;
 }
 
-.schedule-item {
+.info-box {
   background: #111417;
   border: 1px solid var(--border-color);
-  padding: 12px;
-  border-radius: 8px;
-}
-
-.schedule-item span {
-  display: block;
-  font-size: 0.78rem;
-  color: var(--text-secondary);
-  margin-bottom: 4px;
-}
-
-.schedule-item strong {
-  font-size: 1.05rem;
-  color: var(--accent-gold);
-}
-
-/* Especificação do Jogo & Briefing Ativo */
-.game-spec-box {
-  margin-top: 14px;
   padding: 14px 16px;
   border-radius: 10px;
-  background: #111417;
-  border: 1px solid var(--border-color);
-  border-left: 4px solid var(--accent-gold);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
 }
 
-.game-spec-head {
+.info-box strong {
+  color: var(--accent-gold);
+  font-size: 0.95rem;
+}
+
+.info-box p {
+  font-size: 0.9rem;
+  color: var(--text-primary);
+}
+
+.pix-box {
+  border-style: dashed;
+  border-color: rgba(197, 155, 89, 0.65);
+}
+
+.price-highlight {
+  color: #4ade80;
+  font-weight: 800;
+}
+
+.pix-owner {
+  color: var(--text-secondary) !important;
+  font-size: 0.84rem !important;
+}
+
+.pix-copy-row {
   display: flex;
-  justify-content: space-between;
   align-items: center;
   gap: 8px;
   flex-wrap: wrap;
-  margin-bottom: 6px;
+  margin-top: 2px;
 }
 
-.game-spec-label {
-  font-family: 'Black Ops One', cursive;
-  font-size: 0.78rem;
-  letter-spacing: 0.06em;
+.btn-copy {
+  padding: 6px 10px;
+  border-radius: 6px;
+  border: 1px solid var(--accent-gold);
+  background: rgba(197, 155, 89, 0.14);
   color: var(--accent-gold);
-  text-transform: uppercase;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
 }
 
-.game-spec-text {
-  color: #e5e7eb;
-  font-size: 0.92rem;
-  white-space: pre-line;
+.btn-copy:hover {
+  background: var(--accent-gold);
+  color: #111;
 }
 
-.briefing-extra-desc {
-  margin-top: 8px;
-  color: var(--text-secondary);
-  font-size: 0.9rem;
+.link-comprovante {
+  color: var(--accent-gold);
+  font-size: 0.85rem;
+  font-weight: 600;
+  margin-top: 2px;
 }
 
-.briefing-media-box {
-  margin-top: 12px;
-  border-radius: 10px;
-  overflow: hidden;
-  border: 1px solid var(--border-color);
-  max-height: 280px;
+.link-comprovante:hover {
+  text-decoration: underline;
 }
 
-.briefing-media-box img {
-  width: 100%;
-  max-height: 280px;
-  object-fit: cover;
-  display: block;
-}
-
-/* Pix & Ações Rápidas */
-.pix-box {
-  display: flex;
-  justify-content: space-between;
+.btn-map {
+  display: inline-flex;
   align-items: center;
-  flex-wrap: wrap;
-  gap: 12px;
-  background: #111417;
-  border: 1px dashed var(--accent-gold);
-  padding: 14px 16px;
+  justify-content: center;
+  margin-top: 4px;
+  padding: 8px 12px;
   border-radius: 8px;
+  background: #1f262c;
+  border: 1px solid var(--border-color);
+  color: var(--text-primary);
+  font-size: 0.85rem;
+  font-weight: 700;
 }
 
-.pix-actions {
-  display: flex;
-  gap: 10px;
-  flex-wrap: wrap;
+.btn-map:hover {
+  border-color: var(--accent-gold);
+  color: var(--accent-gold);
 }
 
+/* Botões principais */
 .btn-primary, .btn-secondary, .btn-wpp {
   display: inline-flex;
   align-items: center;
@@ -418,6 +438,10 @@ a {
 .btn-primary {
   background: var(--accent-gold);
   color: #111;
+}
+
+.btn-primary:hover {
+  background: var(--accent-gold-hover);
 }
 
 .btn-secondary {
@@ -448,7 +472,12 @@ a {
 }
 
 /* Formulário de Alistamento */
+.alistamento-bar,
 .alistamento-box {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  padding: 20px;
   margin-top: 20px;
 }
 
@@ -457,6 +486,17 @@ a {
   grid-template-columns: 2fr 1fr auto;
   gap: 12px;
   margin-top: 12px;
+}
+
+.lgpd-micro {
+  margin-top: 10px;
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+}
+
+.lgpd-micro a {
+  color: var(--accent-gold);
+  text-decoration: underline;
 }
 
 input, select, textarea {
@@ -498,22 +538,31 @@ input:focus, select:focus, textarea:focus {
   border-bottom: 1px solid var(--border-color);
 }
 
-.faction-pmc .faction-header {
+.faction-header small {
+  color: var(--text-secondary);
+  font-size: 0.8rem;
+}
+
+.faction-pmc .faction-header,
+.pmc-theme .faction-header {
   background: linear-gradient(90deg, rgba(217, 119, 6, 0.22), transparent);
   border-top: 3px solid var(--accent-pmc);
 }
 
-.faction-exercito .faction-header {
+.faction-exercito .faction-header,
+.army-theme .faction-header {
   background: linear-gradient(90deg, rgba(77, 124, 15, 0.25), transparent);
   border-top: 3px solid var(--accent-exercito);
 }
 
 .counter {
   font-weight: 800;
-  font-size: 0.95rem;
+  font-size: 0.92rem;
   padding: 4px 10px;
   border-radius: 6px;
-  background: rgba(0, 0, 0, 0.4);
+  background: rgba(0, 0, 0, 0.45);
+  color: var(--accent-gold);
+  border: 1px solid rgba(197, 155, 89, 0.3);
 }
 
 .player-list {
@@ -556,9 +605,10 @@ input:focus, select:focus, textarea:focus {
   white-space: nowrap;
 }
 
-/* Apoiadores & Galeria */
+/* Apoiadores, Benefícios & Galeria */
+.supporters-section,
 .section-block {
-  margin-top: 36px;
+  margin-top: 32px;
 }
 
 .section-head {
@@ -573,6 +623,13 @@ input:focus, select:focus, textarea:focus {
 .section-head p {
   color: var(--text-secondary);
   font-size: 0.9rem;
+  margin-top: 2px;
+}
+
+.supporter-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
 }
 
 .supporters-grid {
@@ -655,6 +712,34 @@ input:focus, select:focus, textarea:focus {
   font-weight: 600;
   margin-bottom: 6px;
   color: var(--text-secondary);
+}
+
+/* Banner LGPD fixo no rodapé */
+.lgpd-banner {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 90;
+  background: rgba(17, 20, 23, 0.96);
+  backdrop-filter: blur(10px);
+  border-top: 1px solid var(--accent-gold);
+  padding: 12px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.lgpd-banner p {
+  font-size: 0.84rem;
+  color: var(--text-primary);
+}
+
+.lgpd-banner a {
+  color: var(--accent-gold);
+  text-decoration: underline;
 }
 
 /* Footer */
