@@ -1,0 +1,191 @@
+:root {
+  --bg-dark: #0b0d0e;
+  --bg-card: #14181b;
+  --bg-elevated: #1c2226;
+  --border-color: #2a3238;
+  --text-main: #f3f4f6;
+  --text-muted: #9ca3af;
+
+  /* Cores das Facções (Baseadas no Patch) */
+  --pmc-primary: #3b6e3c;
+  --pmc-accent: #4ade80;
+  --army-primary: #b48a4e;
+  --army-accent: #fbbf24;
+
+  --paid-color: #10b981;
+  --danger-color: #ef4444;
+  --wpp-color: #25d366;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background-color: var(--bg-dark);
+  background-image: radial-gradient(#1f262b 1px, transparent 1px);
+  background-size: 20px 20px;
+  color: var(--text-main);
+  font-family: 'Inter', sans-serif;
+  line-height: 1.5;
+}
+
+.container { max-width: 1140px; margin: 0 auto; padding: 0 16px; }
+
+/* Topbar */
+.topbar {
+  background: rgba(11, 13, 14, 0.95);
+  border-bottom: 2px solid var(--border-color);
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  backdrop-filter: blur(8px);
+}
+.topbar-inner {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 16px;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.brand { display: flex; align-items: center; gap: 12px; }
+.brand-logo { width: 54px; height: 54px; border-radius: 50%; border: 2px solid var(--army-primary); object-fit: cover; }
+.brand-tag { font-size: 0.7rem; letter-spacing: 2px; color: var(--army-accent); font-weight: 700; display: block; }
+.brand h1 { font-family: 'Black Ops One', cursive; font-size: 1.45rem; letter-spacing: 1px; color: #fff; }
+
+.nav-links { display: flex; gap: 10px; align-items: center; }
+.nav-links a {
+  color: var(--text-muted);
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 0.9rem;
+  padding: 8px 12px;
+  border-radius: 6px;
+  transition: 0.2s;
+}
+.nav-links a.active, .nav-links a:hover { color: #fff; background: var(--bg-elevated); }
+.btn-adm-nav { border: 1px solid var(--army-primary); color: var(--army-accent) !important; }
+
+/* Briefing Card */
+.briefing-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  padding: 20px;
+  margin-top: 20px;
+}
+.briefing-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 18px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--border-color);
+}
+.badge-live { color: var(--pmc-accent); font-size: 0.75rem; font-weight: 800; letter-spacing: 1px; }
+.briefing-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+.info-box { background: var(--bg-elevated); padding: 14px; border-radius: 8px; border-left: 3px solid var(--army-primary); }
+.price-highlight { color: var(--paid-color); font-size: 1.2rem; font-weight: 800; }
+.pix-copy-row { display: flex; align-items: center; justify-content: space-between; background: #0b0d0e; padding: 8px 10px; border-radius: 6px; margin: 8px 0; border: 1px dashed var(--border-color); }
+.pix-copy-row code { color: var(--army-accent); font-weight: 700; font-size: 0.95rem; }
+
+/* Botões */
+button, .btn-map {
+  cursor: pointer;
+  border: none;
+  border-radius: 6px;
+  font-weight: 700;
+  padding: 10px 14px;
+  font-size: 0.88rem;
+  transition: 0.2s;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+}
+.btn-primary { background: var(--pmc-primary); color: #fff; }
+.btn-primary:hover { background: #488549; }
+.btn-secondary { background: var(--army-primary); color: #0b0d0e; }
+.btn-outline { background: transparent; border: 1px solid var(--army-primary); color: var(--army-accent); }
+.btn-wpp { background: var(--wpp-color); color: #062411; }
+.btn-copy { background: var(--bg-elevated); color: #fff; padding: 6px 10px; font-size: 0.78rem; }
+.btn-map { background: #2563eb; color: #fff; margin-top: 8px; width: 100%; }
+.link-comprovante { color: var(--pmc-accent); font-size: 0.82rem; font-weight: 600; text-decoration: none; }
+
+/* Barra de Alistamento */
+.alistamento-bar {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  padding: 18px;
+  margin-top: 18px;
+}
+.alistamento-form { display: flex; gap: 10px; margin-top: 12px; flex-wrap: wrap; }
+.alistamento-form input, .alistamento-form select, .form-group input, .form-group textarea {
+  background: #0b0d0e;
+  border: 1px solid var(--border-color);
+  color: #fff;
+  padding: 11px 12px;
+  border-radius: 6px;
+  font-size: 0.92rem;
+}
+.alistamento-form input { flex: 2; min-width: 220px; }
+.alistamento-form select { flex: 1; min-width: 200px; }
+.lgpd-micro { font-size: 0.76rem; color: var(--text-muted); margin-top: 8px; }
+.lgpd-micro a { color: var(--army-accent); }
+
+/* Colunas das Facções */
+.factions-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 18px; margin-top: 20px; }
+.faction-card { background: var(--bg-card); border-radius: 12px; border: 1px solid var(--border-color); overflow: hidden; }
+.pmc-theme .faction-header { background: linear-gradient(90deg, #1b381c, #14181b); border-bottom: 2px solid var(--pmc-accent); }
+.army-theme .faction-header { background: linear-gradient(90deg, #423118, #14181b); border-bottom: 2px solid var(--army-accent); }
+.faction-header { padding: 14px 18px; display: flex; justify-content: space-between; align-items: center; }
+.counter { background: #0b0d0e; padding: 4px 10px; border-radius: 20px; font-weight: 800; font-size: 0.85rem; }
+
+.player-list { list-style: none; padding: 10px 16px; }
+.player-list li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 9px 6px;
+  border-bottom: 1px solid rgba(255,255,255,0.05);
+  font-size: 0.92rem;
+}
+.player-slot { color: var(--text-muted); font-weight: 700; width: 28px; display: inline-block; }
+.slot-empty { color: #4b5563; font-style: italic; }
+.badge-pago { background: rgba(16, 185, 129, 0.15); color: var(--paid-color); border: 1px solid var(--paid-color); padding: 2px 8px; border-radius: 12px; font-size: 0.75rem; font-weight: 800; }
+
+/* Apoiadores */
+.supporters-section { margin-top: 28px; }
+.section-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 16px; }
+.supporter-actions { display: flex; gap: 8px; }
+.supporters-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
+.supporter-card { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 10px; overflow: hidden; }
+.supporter-card img { width: 100%; height: 170px; object-fit: cover; }
+.supporter-body { padding: 14px; }
+.supporter-body h4 { color: var(--army-accent); margin-bottom: 6px; }
+.supporter-body p { font-size: 0.86rem; color: #d1d5db; margin-bottom: 10px; }
+
+/* Modal & LGPD */
+.modal { position: fixed; inset: 0; background: rgba(0,0,0,0.82); display: flex; align-items: center; justify-content: center; z-index: 100; padding: 16px; }
+.hidden { display: none !important; }
+.modal-content { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 12px; max-width: 440px; width: 100%; padding: 20px; }
+.modal-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+.btn-close { background: transparent; color: #fff; font-size: 1.5rem; padding: 0 6px; }
+.form-group { margin-bottom: 12px; display: flex; flex-direction: column; gap: 4px; }
+.form-group label { font-size: 0.82rem; color: var(--text-muted); font-weight: 600; }
+.w-full { width: 100%; }
+
+.lgpd-banner {
+  position: fixed; bottom: 16px; left: 16px; right: 16px; max-width: 900px; margin: 0 auto;
+  background: #161b1f; border: 1px solid var(--army-primary); padding: 14px 18px;
+  border-radius: 10px; display: flex; justify-content: space-between; align-items: center; gap: 14px; z-index: 90; flex-wrap: wrap;
+}
+.lgpd-banner p { font-size: 0.82rem; color: #e5e7eb; flex: 1; }
+.lgpd-banner a { color: var(--army-accent); }
+
+.footer { margin-top: 40px; border-top: 1px solid var(--border-color); padding: 20px 0; color: var(--text-muted); font-size: 0.84rem; }
+.footer-inner { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
+.footer-links { display: flex; gap: 16px; }
+.footer-links a { color: var(--text-muted); text-decoration: none; }
