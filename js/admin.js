@@ -371,7 +371,7 @@ document.addEventListener('DOMContentLoaded', () => {
           return;
         }
 
-        if (!confirm(`Arquivar a lista atual no histórico, limpar solicitações de lojistas e iniciar a lista de "${novaConfig.titulo}" (${novaConfig.dataJogo})?`)) {
+        if (!confirm(`Arquivar a lista atual no histórico, ocultar parceiros da vitrine até confirmarem presença e iniciar a lista de "${novaConfig.titulo}" (${novaConfig.dataJogo})?`)) {
           return;
         }
 
@@ -397,7 +397,19 @@ document.addEventListener('DOMContentLoaded', () => {
         });
 
         await limparColecaoCompleta('inscricoes_jogo');
-        await limparColecaoCompleta('apoiadores');
+
+        // Mantém os parceiros/lojistas cadastrados, removendo apenas da vitrine até confirmarem presença
+        const apoiadoresSnap = await db.collection('apoiadores').get();
+        if (!apoiadoresSnap.empty) {
+          const batchApo = db.batch();
+          apoiadoresSnap.docs.forEach((doc) => {
+            batchApo.set(doc.ref, {
+              exibirNaVitrine: false,
+              dataJogo: novaConfig.dataJogo
+            }, { merge: true });
+          });
+          await batchApo.commit();
+        }
 
         const lojistasSnap = await db.collection('lojistas_autorizados').get();
         if (!lojistasSnap.empty) {
@@ -417,7 +429,7 @@ document.addEventListener('DOMContentLoaded', () => {
           listaAtivaData: novaConfig.dataJogo
         }, { merge: true });
 
-        alert('Lista arquivada, solicitações de lojistas limpas para o encerramento do game e nova lista aberta!');
+        alert('Lista arquivada, parceiros mantidos no cadastro (fora da vitrine até confirmarem presença) e nova lista aberta!');
       } catch (err) {
         alert('Erro ao arquivar/criar nova lista: ' + err.message);
       }
@@ -614,12 +626,15 @@ document.addEventListener('DOMContentLoaded', () => {
         const nomeExibido = a.nomeLoja || gerarNomeAutomaticoLojista();
         const codigoExibido = a.codigoAcesso || '';
         const linkWpp = formatarLinkWhatsAppLojista(a.whatsapp, nomeExibido, codigoExibido || 'PENDENTE');
+        const statusLabel = a.aprovado && a.exibirNaVitrine !== false
+          ? 'ACEITO NA VITRINE'
+          : (a.aprovado ? 'CADASTRADO (FORA DA VITRINE)' : 'AGUARDANDO APROVAÇÃO');
 
         return `
           <article class="supporter-card">
             ${renderizarImagemSegura(imagem, nomeExibido)}
             <div class="supporter-body">
-              <span class="badge-live">${a.aprovado ? 'ACEITO NA VITRINE' : 'AGUARDANDO APROVAÇÃO'}</span>
+              <span class="badge-live">${statusLabel}</span>
               <h4>${escaparHTML(nomeExibido)}</h4>
               <p>${escaparHTML(a.servico || '')}</p>
               ${a.whatsapp ? `<p style="font-size:0.8rem; color:#9ca3af;">WhatsApp: ${escaparHTML(a.whatsapp)}</p>` : ''}
@@ -658,6 +673,7 @@ document.addEventListener('DOMContentLoaded', () => {
       nomeLoja: nomeFinal,
       codigoAcesso: codigoGerado,
       aprovado: true,
+      exibirNaVitrine: true,
       dataJogo: dataJogoAtual
     }, { merge: true });
 
@@ -669,7 +685,7 @@ document.addEventListener('DOMContentLoaded', () => {
       imagemBase64: item.imagemBase64 || '',
       apoiadorId: id,
       viaCodigo: false,
-      exibirNaVitrine: false,
+      exibirNaVitrine: true,
       dataJogo: dataJogoAtual,
       ativo: true,
       criadoEm: firebase.firestore.FieldValue.serverTimestamp()
