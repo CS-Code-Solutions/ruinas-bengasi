@@ -66,3 +66,25 @@ function verificarConsentimentoLGPD() {
     banner.classList.add('hidden');
   });
 }
+
+// Renderiza container anti-imagem-fantasma com placeholder animado e fade-in suave
+function renderizarImagemSegura(src, altText, className = 'foto-tatica') {
+  const srcLimpo = src && (src.startsWith('data:image/') || src.startsWith('https://') || src.startsWith('images/'))
+    ? src
+    : 'images/logo-bengasi.png';
+
+  return `
+    <div class="img-frame">
+      <div class="img-skeleton" aria-hidden="true">CARREGANDO...</div>
+      <img
+        src="${srcLimpo}"
+        alt="${escaparHTML(altText)}"
+        class="${className} img-fade"
+        loading="lazy"
+        decoding="async"
+        onload="this.classList.add('is-loaded'); if (this.previousElementSibling) this.previousElementSibling.remove();"
+        onerror="this.classList.add('is-loaded'); if (this.previousElementSibling) this.previousElementSibling.textContent = 'SEM FOTO';"
+      >
+    </div>
+  `;
+}
