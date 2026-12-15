@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script src="js/anti-flicker.js?v=2"></script>
+  <title>Comando ADM | Ruínas Bengasi Airsoft</title>
+  <link href="https://fonts.googleapis.com/css2?family=Black+Ops+One&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css?v=2">
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <img src="images/logo-bengasi.png" alt="Patch Ruínas Bengasi" class="brand-logo">
+        <div>
+          <span class="brand-tag">CONTROLE OPERACIONAL</span>
+          <h1>COMANDO ADM</h1>
+        </div>
+      </div>
+      <nav class="nav-links">
+        <a href="index.html">Ver Vitrine</a>
+        <a href="galeria.html">Ver Álbuns</a>
+        <button type="button" id="btnLogoutAdm" class="btn-outline hidden">Sair</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container" style="margin-top:24px;">
+    <!-- Tela de Login ADM -->
+    <section id="loginBox" class="modal-content" style="margin:40px auto;">
+      <h2 style="margin-bottom:12px;">Acesso Restrito — Administrador</h2>
+      <form id="formLoginAdm">
+        <div class="form-group">
+          <label>E-mail do ADM</label>
+          <input type="email" id="emailAdm" required placeholder="adm@ruinasbengasi.com">
+        </div>
+        <div class="form-group">
+          <label>Senha</label>
+          <input type="password" id="senhaAdm" required placeholder="••••••••">
+        </div>
+        <button type="submit" class="btn-primary w-full">Entrar no Comando</button>
+      </form>
+    </section>
+
+    <!-- Painel Autenticado -->
+    <div id="painelAdm" class="hidden">
+      <!-- 1. Controle de Pagamentos -->
+      <section class="briefing-card">
+        <div class="briefing-header">
+          <div>
+            <span class="badge-live">FINANCEIRO & LISTA</span>
+            <h2>Confirmar Pagamentos (💰)</h2>
+          </div>
+          <button type="button" id="btnLimparLista" class="btn-outline" style="border-color:#ef4444; color:#ef4444;">
+            Zerar Lista para Novo Jogo
+          </button>
+        </div>
+        <div id="listaGestaoJogadores"></div>
+      </section>
+
+      <!-- 2. Apoiadores e Lojistas -->
+      <section class="briefing-card">
+        <h2>Apoiadores e Lojistas (Aprovar / Excluir / Códigos)</h2>
+        <form id="formNovoCodigoLojista" class="alistamento-form" style="margin-bottom:18px;">
+          <input type="text" id="nomeNovoLojista" placeholder="Nome do Lojista Cadastrado" required>
+          <input type="text" id="codigoNovoLojista" placeholder="Código de Acesso (ex: LOJA01)" required>
+          <button type="submit" class="btn-secondary">Salvar Código Lojista</button>
+        </form>
+        <div id="listaGestaoApoiadores" class="supporters-grid"></div>
+      </section>
+
+      <!-- 3. Criar Álbum com Fotos em Base64 -->
+      <section class="briefing-card">
+        <h2>Criar Novo Álbum (Compactação Automática Base64)</h2>
+        <form id="formCriarAlbum">
+          <div class="alistamento-form">
+            <input type="text" id="nomeAlbum" placeholder="Nome do Álbum (ex: Jogo Sábado 12/12)" required>
+            <select id="categoriaAlbum" required>
+              <option value="JOGOS">Jogos</option>
+              <option value="OPERADORES">Operadores</option>
+              <option value="EVENTOS">Eventos</option>
+            </select>
+          </div>
+          <div class="form-group" style="margin-top:12px;">
+            <label>Selecionar Fotos (várias permitidas — compactadas para Base64)</label>
+            <input type="file" id="fotosAlbumInput" accept="image/*" multiple required>
+          </div>
+          <small id="statusCompactacao" style="color:#fbbf24; display:block; margin-bottom:10px;"></small>
+          <button type="submit" id="btnSalvarAlbum" class="btn-primary">Publicar Álbum</button>
+        </form>
+      </section>
+    </div>
+  </main>
+
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="js/firebase-config.js?v=2"></script>
+  <script src="js/utils.js?v=2"></script>
+  <script src="js/admin.js?v=2"></script>
+</body>
+</html>
