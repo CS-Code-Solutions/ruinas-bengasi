@@ -5,12 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <link rel="icon" type="image/png" href="images/logob.png">
   <link rel="apple-touch-icon" href="images/logob.png">
-  <script src="js/anti-flicker.js?v=21"></script>
+  <script src="js/anti-flicker.js?v=24"></script>
   <title>Comando ADM | Ruínas Bengasi Airsoft</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Black+Ops+One&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=21">
-  <link rel="stylesheet" href="css/admin.css?v=21">
+  <link rel="stylesheet" href="css/style.css?v=24">
+  <link rel="stylesheet" href="css/admin.css?v=24">
 </head>
 <body class="admin-page-body">
   <!-- Cabeçalho apenas quando o painel autenticado estiver aberto -->
@@ -66,7 +66,6 @@
           <button type="button" class="adm-drawer-item is-active" data-adm-sec="all">Mostrar Tudo</button>
           <button type="button" class="adm-drawer-item" data-adm-sec="sec-ciclo">Ciclo de Jogo &amp; Briefing</button>
           <button type="button" class="adm-drawer-item" data-adm-sec="sec-pagamentos">Confirmar Pagamentos</button>
-          <button type="button" class="adm-drawer-item" data-adm-sec="sec-beneficios">Benefícios</button>
           <button type="button" class="adm-drawer-item" data-adm-sec="sec-apoiadores">Apoiadores &amp; Lojistas</button>
           <button type="button" class="adm-drawer-item" data-adm-sec="sec-albuns">Álbuns de Fotos</button>
           <button type="button" class="adm-drawer-item" data-adm-sec="sec-historico">Histórico de Jogos</button>
@@ -219,55 +218,7 @@
         <div id="listaGestaoJogadores"></div>
       </section>
 
-      <!-- 3. Benefícios com Imagem ou Vídeo (cadastro abre ao clicar no botão) -->
-      <section id="sec-beneficios" class="briefing-card adm-section">
-        <div class="briefing-header">
-          <div>
-            <span class="badge-live">VANTAGENS &amp; MÍDIA</span>
-            <h2>Benefícios (Imagem ou Vídeo)</h2>
-          </div>
-          <button type="button" id="btnToggleFormBeneficio" class="btn-primary" data-target-form="formBeneficio">
-            + Cadastrar Benefício
-          </button>
-        </div>
-
-        <form id="formBeneficio" class="hidden" style="margin-bottom:18px;">
-          <div class="alistamento-form">
-            <input type="text" id="tituloBeneficio" placeholder="Título do Benefício (ex: Recarga HPA / Sorteio / Combo)" required>
-            <select id="tipoMidiaBeneficio" required>
-              <option value="IMAGEM">Mídia: Imagem (Base64 Compactado)</option>
-              <option value="VIDEO_URL">Mídia: Link / Caminho de Vídeo MP4</option>
-              <option value="VIDEO_ARQUIVO">Mídia: Upload Vídeo Curto (até 700 KB)</option>
-            </select>
-          </div>
-
-          <div class="form-group" style="margin-top:10px;">
-            <label for="descricaoBeneficio">Descrição do Benefício</label>
-            <textarea id="descricaoBeneficio" rows="2" placeholder="Descreva o benefício para os operadores..." required></textarea>
-          </div>
-
-          <div id="blocoUploadImagemBeneficio" class="form-group">
-            <label for="arquivoImagemBeneficio">Selecionar Imagem do Benefício</label>
-            <input type="file" id="arquivoImagemBeneficio" accept="image/*">
-          </div>
-
-          <div id="blocoUrlVideoBeneficio" class="form-group hidden">
-            <label for="urlVideoBeneficio">URL ou Caminho do Vídeo (ex: videos/beneficio-1.mp4)</label>
-            <input type="text" id="urlVideoBeneficio" placeholder="videos/beneficio-1.mp4 ou https://...">
-          </div>
-
-          <div id="blocoArquivoVideoBeneficio" class="form-group hidden">
-            <label for="arquivoVideoBeneficio">Selecionar Vídeo Curto (MP4/WEBM)</label>
-            <input type="file" id="arquivoVideoBeneficio" accept="video/mp4,video/webm">
-          </div>
-
-          <button type="submit" id="btnSalvarBeneficio" class="btn-primary">Publicar Benefício</button>
-        </form>
-
-        <div id="listaBeneficiosAdmin" class="supporters-grid" style="margin-top:12px;"></div>
-      </section>
-
-      <!-- 4. Apoiadores e Lojistas (Nome e Código Automáticos + Envio WhatsApp) -->
+      <!-- 3. Apoiadores e Lojistas (Nome e Código Automáticos + Envio WhatsApp) -->
       <section id="sec-apoiadores" class="briefing-card adm-section">
         <div class="briefing-header">
           <div>
@@ -282,7 +233,7 @@
         <div id="listaGestaoApoiadores" class="supporters-grid"></div>
       </section>
 
-      <!-- 5. Álbuns com Fotos em Base64 (cadastro abre ao clicar no botão) -->
+      <!-- 4. Álbuns com Fotos em Base64 (cadastro abre ao clicar no botão) -->
       <section id="sec-albuns" class="briefing-card adm-section">
         <div class="briefing-header">
           <div>
@@ -314,7 +265,7 @@
         <div id="listaAlbunsAdmin" class="supporters-grid" style="margin-top:12px;"></div>
       </section>
 
-      <!-- 6. Histórico de Jogos / Listas Antigas -->
+      <!-- 5. Histórico de Jogos / Listas Antigas -->
       <section id="sec-historico" class="briefing-card adm-section">
         <div class="briefing-header">
           <div>
@@ -397,8 +348,8 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-  <script src="js/firebase-config.js?v=21"></script>
-  <script src="js/utils.js?v=21"></script>
-  <script src="js/admin.js?v=21"></script>
+  <script src="js/firebase-config.js?v=24"></script>
+  <script src="js/utils.js?v=24"></script>
+  <script src="js/admin.js?v=24"></script>
 </body>
 </html>
