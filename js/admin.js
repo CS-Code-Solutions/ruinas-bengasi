@@ -630,18 +630,20 @@ document.addEventListener('DOMContentLoaded', () => {
               <p>${escaparHTML(a.servico || '')}</p>
               ${a.whatsapp ? `<p style="font-size:0.8rem; color:#9ca3af;">WhatsApp: ${escaparHTML(a.whatsapp)}</p>` : ''}
               ${codigoExibido ? `<p style="font-size:0.82rem; color:#fbbf24;"><strong>Código:</strong> <code>${escaparHTML(codigoExibido)}</code></p>` : ''}
-              <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:8px;">
-                <button type="button" class="btn-primary" onclick="aceitarEGerarCodigoLojista('${a.id}')">
+              <div class="adm-card-actions">
+                <button type="button" class="btn-primary adm-card-btn" onclick="aceitarEGerarCodigoLojista('${a.id}')">
                   ${a.aprovado && codigoExibido ? 'Regerar Código' : 'Aceitar & Gerar Código'}
                 </button>
-                ${
-                  linkWpp
-                    ? `<a href="${linkWpp}" target="_blank" rel="noopener noreferrer" class="btn-wpp">Enviar via WhatsApp</a>`
-                    : ''
-                }
-                <button type="button" class="btn-outline" style="border-color:#ef4444; color:#ef4444;" onclick="excluirApoiador('${a.id}')">
-                  Excluir
-                </button>
+                <div class="adm-card-row-split">
+                  ${
+                    linkWpp
+                      ? `<a href="${linkWpp}" target="_blank" rel="noopener noreferrer" class="btn-wpp adm-wpp-btn">WhatsApp</a>`
+                      : ''
+                  }
+                  <button type="button" class="btn-outline adm-delete-btn" onclick="excluirApoiador('${a.id}')">
+                    Excluir
+                  </button>
+                </div>
               </div>
             </div>
           </article>
@@ -675,7 +677,7 @@ document.addEventListener('DOMContentLoaded', () => {
       criadoEm: firebase.firestore.FieldValue.serverTimestamp()
     });
 
-    alert(`Lojista aceito!\nNome: ${nomeFinal}\nCódigo automático: ${codigoGerado}\nUse "Enviar via WhatsApp" no card para mandar direto ao número cadastrado.`);
+    alert(`Lojista aceito!\nNome: ${nomeFinal}\nCódigo automático: ${codigoGerado}\nUse "WhatsApp" no card para mandar direto ao número cadastrado.`);
   };
 
   window.excluirApoiador = async (id) => {
