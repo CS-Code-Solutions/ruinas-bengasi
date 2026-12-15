@@ -414,7 +414,7 @@ document.addEventListener('DOMContentLoaded', () => {
             <p>${escaparHTML(descricao)}</p>
             ${
               wppLimpo
-                ? `<a href="https://wa.me/${wppLimpo}" target="_blank" rel="noopener noreferrer" class="btn-wpp" style="width:100%">Chamar no WhatsApp</a>`
+                ? `<a href="https://wa.me/${wppLimpo}" target="_blank" rel="noopener noreferrer" class="btn-wpp vitrine-wpp-btn">Chamar no WhatsApp</a>`
                 : ''
             }
           </div>
