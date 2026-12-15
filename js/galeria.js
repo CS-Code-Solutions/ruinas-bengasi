@@ -1,71 +1,165 @@
 document.addEventListener('DOMContentLoaded', () => {
+  if (typeof verificarConsentimentoLGPD === 'function') {
+    verificarConsentimentoLGPD();
+  }
+  if (typeof ativarProtecaoAntiCopia === 'function') {
+    ativarProtecaoAntiCopia();
+  }
+
+  // Controle do Banner em Vídeo MP4 (trava no último frame até atualizar ou clicar)
+  const videoFrame = document.getElementById('videoBannerFrame') || document.querySelector('.video-banner-frame');
+  const videoEl = document.getElementById('bannerVideoMp4');
+  const videoSkeleton = document.getElementById('videoSkeleton');
+  const videoReplayBadge = document.getElementById('videoReplayBadge');
+
+  if (videoEl && videoFrame) {
+    videoEl.loop = false;
+
+    const marcarVideoPronto = () => {
+      videoFrame.classList.add('has-video');
+      if (videoSkeleton) videoSkeleton.remove();
+    };
+
+    const marcarVideoIndisponivel = () => {
+      videoFrame.classList.remove('has-video');
+      if (videoReplayBadge) videoReplayBadge.classList.add('hidden');
+      if (videoSkeleton) videoSkeleton.remove();
+    };
+
+    const travarNoUltimoFrame = () => {
+      try {
+        if (Number.isFinite(videoEl.duration) && videoEl.duration > 0) {
+          const ultimoPonto = Math.max(0, videoEl.duration - 0.04);
+          if (Math.abs(videoEl.currentTime - ultimoPonto) > 0.05) {
+            videoEl.currentTime = ultimoPonto;
+          }
+        }
+        videoEl.pause();
+      } catch (_) {}
+
+      if (videoReplayBadge) {
+        videoReplayBadge.classList.remove('hidden');
+      }
+    };
+
+    videoEl.addEventListener('loadeddata', marcarVideoPronto);
+    videoEl.addEventListener('canplay', marcarVideoPronto);
+    videoEl.addEventListener('error', marcarVideoIndisponivel);
+    videoEl.addEventListener('ended', travarNoUltimoFrame);
+
+    if (videoEl.readyState >= 2) {
+      marcarVideoPronto();
+    }
+
+    if (!videoFrame.dataset.replayBound) {
+      videoFrame.dataset.replayBound = 'true';
+      videoFrame.addEventListener('click', async () => {
+        if (!videoFrame.classList.contains('has-video')) return;
+        if (videoReplayBadge) videoReplayBadge.classList.add('hidden');
+        try {
+          videoEl.currentTime = 0;
+          await videoEl.play();
+        } catch (_) {}
+      });
+    }
+  }
+
   let albunsCache = [];
   let categoriaAtiva = 'TODOS';
 
-  // Botões de filtro
-  document.querySelectorAll('.filtro-btn').forEach((btn) => {
+  const botoesFiltro = document.querySelectorAll('#filtrosCategoriaAlbum button[data-cat]');
+  botoesFiltro.forEach((btn) => {
     btn.addEventListener('click', () => {
-      categoriaAtiva = btn.dataset.categoria;
-      document.querySelectorAll('.filtro-btn').forEach((b) => {
-        b.classList.toggle('btn-primary', b.dataset.categoria === categoriaAtiva);
-        b.classList.toggle('btn-outline', b.dataset.categoria !== categoriaAtiva);
+      categoriaAtiva = btn.dataset.cat || 'TODOS';
+      botoesFiltro.forEach((b) => {
+        const selecionado = b.dataset.cat === categoriaAtiva;
+        b.className = selecionado ? 'btn-primary' : 'btn-outline';
       });
       renderizarAlbuns();
     });
   });
 
-  // Escuta álbuns em tempo real
-  db.collection('albuns')
-    .orderBy('criadoEm', 'desc')
-    .onSnapshot((snap) => {
-      albunsCache = snap.docs.map((doc) => ({ id: doc.id, ...doc.data() }));
-      renderizarAlbuns();
-    });
-
   function renderizarAlbuns() {
-    const container = document.getElementById('listaAlbuns');
-    if (!container) return;
+    const grid = document.getElementById('listaAlbuns');
+    if (!grid) return;
 
     const filtrados = categoriaAtiva === 'TODOS'
       ? albunsCache
-      : albunsCache.filter((a) => a.categoria === categoriaAtiva);
+      : albunsCache.filter((a) => (a.categoria || 'JOGOS') === categoriaAtiva);
 
     if (!filtrados.length) {
-      container.innerHTML = '<p style="color:#9ca3af;">Nenhum álbum encontrado nesta categoria.</p>';
+      grid.innerHTML = '<p style="color:#9ca3af;">Nenhum álbum publicado nesta categoria ainda.</p>';
       return;
     }
 
-    container.innerHTML = filtrados.map((album) => {
-      const fotosHtml = (album.fotosBase64 || []).map((foto, idx) => `
-        <div class="supporter-card" style="cursor:pointer;" onclick="abrirFotoLightbox('${album.id}', ${idx})">
-          ${renderizarImagemSegura(foto, `${album.nome} - foto ${idx + 1}`, 'album-thumb')}
-        </div>
-      `).join('');
+    grid.innerHTML = filtrados.map((album) => {
+      const fotos = Array.isArray(album.fotosBase64) ? album.fotosBase64 : [];
+      const capa = fotos[0] || 'images/banner-share.jpg';
+      const imgHtml = typeof renderizarImagemSegura === 'function'
+        ? renderizarImagemSegura(capa, album.nome || 'Álbum')
+        : `<div class="img-frame"><img src="${escaparHTML(capa)}" alt="${escaparHTML(album.nome)}" class="img-fade is-loaded"></div>`;
 
       return `
-        <article class="briefing-card">
-          <div class="briefing-header">
-            <div>
-              <span class="badge-live">${escaparHTML(album.categoria || 'JOGOS')}</span>
-              <h3>${escaparHTML(album.nome)}</h3>
-            </div>
-            <span class="counter">${(album.fotosBase64 || []).length} fotos</span>
+        <article class="supporter-card">
+          ${imgHtml}
+          <div class="supporter-body">
+            <span class="badge-live">${escaparHTML(album.categoria || 'JOGOS')}</span>
+            <h4>${escaparHTML(album.nome)}</h4>
+            <p>${fotos.length} foto(s) no álbum</p>
+            <button type="button" class="btn-primary w-full" onclick="abrirAlbumGaleria('${escaparHTML(album.id)}')">
+              Abrir Álbum
+            </button>
           </div>
-          <div class="supporters-grid">${fotosHtml}</div>
         </article>
       `;
     }).join('');
   }
 
-  window.abrirFotoLightbox = (albumId, index) => {
+  window.abrirAlbumGaleria = (albumId) => {
     const album = albunsCache.find((a) => a.id === albumId);
-    if (!album || !album.fotosBase64 || !album.fotosBase64[index]) return;
-    document.getElementById('lightboxTitulo').textContent = `${album.nome} (${index + 1}/${album.fotosBase64.length})`;
-    document.getElementById('lightboxImg').src = album.fotosBase64[index];
-    document.getElementById('lightboxModal').classList.remove('hidden');
+    const modal = document.getElementById('modalAlbum');
+    const titulo = document.getElementById('tituloModalAlbum');
+    const fotosContainer = document.getElementById('fotosModalAlbum');
+    if (!album || !modal || !fotosContainer) return;
+
+    if (titulo) titulo.textContent = album.nome || 'Álbum';
+    const fotos = Array.isArray(album.fotosBase64) ? album.fotosBase64 : [];
+
+    fotosContainer.innerHTML = fotos.length
+      ? fotos.map((foto, idx) => `
+          <article class="supporter-card">
+            ${typeof renderizarImagemSegura === 'function'
+              ? renderizarImagemSegura(foto, `${album.nome} - Foto ${idx + 1}`)
+              : `<div class="img-frame"><img src="${escaparHTML(foto)}" alt="${escaparHTML(album.nome)}" class="img-fade is-loaded"></div>`}
+          </article>
+        `).join('')
+      : '<p style="color:#9ca3af;">Este álbum não possui fotos.</p>';
+
+    modal.classList.remove('hidden');
   };
 
-  document.getElementById('fecharLightbox')?.addEventListener('click', () => {
-    document.getElementById('lightboxModal').classList.add('hidden');
+  const modalAlbum = document.getElementById('modalAlbum');
+  const fecharModalAlbum = document.getElementById('fecharModalAlbum');
+
+  fecharModalAlbum?.addEventListener('click', () => {
+    modalAlbum?.classList.add('hidden');
   });
+
+  modalAlbum?.addEventListener('click', (e) => {
+    if (e.target === modalAlbum) {
+      modalAlbum.classList.add('hidden');
+    }
+  });
+
+  db.collection('albuns')
+    .orderBy('criadoEm', 'desc')
+    .onSnapshot(
+      (snap) => {
+        albunsCache = snap.docs.map((doc) => ({ id: doc.id, ...doc.data() }));
+        renderizarAlbuns();
+      },
+      (err) => {
+        console.error('Erro ao carregar álbuns:', err);
+      }
+    );
 });
