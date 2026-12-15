@@ -362,14 +362,30 @@ code {
 }
 
 .link-comprovante {
-  color: var(--accent-gold);
-  font-size: 0.85rem;
-  font-weight: 600;
-  margin-top: 2px;
+  width: 100%;
+  min-height: 40px;
+  margin-top: 6px;
+  padding: 10px 14px;
+  border-radius: 8px;
+  background: linear-gradient(135deg, rgba(197, 155, 89, 0.24), rgba(197, 155, 89, 0.12));
+  border: 1px solid var(--accent-gold);
+  color: #fde68a;
+  font-size: 0.86rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  box-shadow: 0 4px 14px rgba(197, 155, 89, 0.16);
+  transition: transform 0.15s ease, background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .link-comprovante:hover {
-  text-decoration: underline;
+  background: var(--accent-gold);
+  color: #111315;
+  transform: translateY(-1px);
+  box-shadow: 0 6px 18px rgba(197, 155, 89, 0.28);
+  text-decoration: none;
 }
 
 .btn-map {
@@ -729,16 +745,18 @@ input:focus, select:focus, textarea:focus {
 
 .footer-inner {
   display: flex;
-  justify-content: space-between;
+  flex-direction: column;
+  justify-content: center;
   align-items: center;
-  flex-wrap: wrap;
-  gap: 12px;
+  text-align: center;
+  gap: 6px;
 }
 
 .footer-signature {
   margin-top: 4px;
   font-size: 0.82rem;
   color: var(--text-secondary);
+  text-align: center;
 }
 
 .footer-signature a {
