@@ -11,6 +11,8 @@ document.addEventListener('DOMContentLoaded', () => {
   const btnEntrar = document.getElementById('btnEntrarAdm');
 
   let jogadoresCacheAtual = [];
+  let albunsAdminCache = [];
+  let fotosEdicaoTemporarias = [];
   let configJogoAtual = {
     dataJogo: '2026-12-12',
     titulo: 'Sábado 12/12/26 (Manhã)',
@@ -76,6 +78,7 @@ document.addEventListener('DOMContentLoaded', () => {
       iniciarGestaoJogadores();
       iniciarBeneficiosAdmin();
       iniciarGestaoApoiadores();
+      iniciarAlbunsAdmin();
       iniciarHistoricoJogos();
     } catch (err) {
       console.error('Erro ao verificar permissão de ADM:', err);
@@ -114,7 +117,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // 1. Configuração do Jogo por Dia Específico, Especificação e Branding
+  // 1. Configuração do Jogo por Dia Específico, Especificação e Briefing/Branding
   function carregarConfigJogoAtual() {
     db.collection('config_jogo').doc('atual').onSnapshot((doc) => {
       if (!doc.exists) return;
@@ -170,7 +173,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (!dados.titulo) return;
 
       await db.collection('config_jogo').doc('atual').set(dados, { merge: true });
-      alert('Especificação do jogo e branding salvos!');
+      alert('Especificação do jogo e briefing salvos!');
     });
   }
 
@@ -223,7 +226,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // Cadastro e Listagem de Brandings
+  // Cadastro e Listagem de Briefings / Brandings
   const formNovoBranding = document.getElementById('formNovoBranding');
   if (formNovoBranding && !formNovoBranding.dataset.bound) {
     formNovoBranding.dataset.bound = 'true';
@@ -243,7 +246,7 @@ document.addEventListener('DOMContentLoaded', () => {
       });
 
       e.target.reset();
-      alert('Branding cadastrado!');
+      alert('Briefing cadastrado!');
     });
   }
 
@@ -269,7 +272,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
       if (!grid) return;
       if (snap.empty) {
-        grid.innerHTML = '<p style="color:#9ca3af;">Nenhum branding extra cadastrado ainda.</p>';
+        grid.innerHTML = '<p style="color:#9ca3af;">Nenhum briefing extra cadastrado ainda.</p>';
         return;
       }
 
@@ -299,11 +302,11 @@ document.addEventListener('DOMContentLoaded', () => {
       brandingSelecionado: nomeBranding,
       atualizadoEm: firebase.firestore.FieldValue.serverTimestamp()
     }, { merge: true });
-    alert(`Branding "${nomeBranding}" selecionado para o jogo!`);
+    alert(`Briefing "${nomeBranding}" selecionado para o jogo!`);
   };
 
   window.excluirBranding = async (id) => {
-    if (!confirm('Excluir este branding?')) return;
+    if (!confirm('Excluir este briefing?')) return;
     await db.collection('brandings_jogo').doc(id).delete();
   };
 
@@ -519,7 +522,7 @@ document.addEventListener('DOMContentLoaded', () => {
     await db.collection('apoiadores').doc(id).delete();
   };
 
-  // 5. Criar Álbum com Compactação Base64
+  // 5. Criar, Editar e Excluir Álbuns com Compactação Base64
   const formCriarAlbum = document.getElementById('formCriarAlbum');
   if (formCriarAlbum && !formCriarAlbum.dataset.bound) {
     formCriarAlbum.dataset.bound = 'true';
@@ -531,7 +534,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const statusEl = document.getElementById('statusCompactacao');
       const btn = document.getElementById('btnSalvarAlbum');
 
-      if (!arquivos.length) return;
+      if (!nome || !arquivos.length) return;
       if (btn) btn.disabled = true;
 
       try {
@@ -559,6 +562,158 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     });
   }
+
+  function iniciarAlbunsAdmin() {
+    db.collection('albuns').orderBy('criadoEm', 'desc').onSnapshot((snap) => {
+      const grid = document.getElementById('listaAlbunsAdmin');
+      albunsAdminCache = snap.docs.map((doc) => ({ id: doc.id, ...doc.data() }));
+      if (!grid) return;
+
+      if (!albunsAdminCache.length) {
+        grid.innerHTML = '<p style="color:#9ca3af;">Nenhum álbum cadastrado no momento.</p>';
+        return;
+      }
+
+      grid.innerHTML = albunsAdminCache.map((a) => {
+        const fotos = Array.isArray(a.fotosBase64) ? a.fotosBase64 : [];
+        const capa = fotos[0] || 'images/banner-share.jpg';
+        const imgHtml = typeof renderizarImagemSegura === 'function'
+          ? renderizarImagemSegura(capa, a.nome || 'Álbum')
+          : `<div class="img-frame"><img src="${escaparHTML(capa)}" alt="${escaparHTML(a.nome)}" class="img-fade is-loaded"></div>`;
+
+        return `
+          <article class="supporter-card">
+            ${imgHtml}
+            <div class="supporter-body">
+              <span class="badge-live">${escaparHTML(a.categoria || 'JOGOS')}</span>
+              <h4>${escaparHTML(a.nome)}</h4>
+              <p>${fotos.length} foto(s) no álbum</p>
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button type="button" class="btn-secondary" onclick="abrirModalEditarAlbum('${escaparHTML(a.id)}')">
+                  Editar Álbum
+                </button>
+                <button type="button" class="btn-outline" style="border-color:#ef4444; color:#ef4444;" onclick="excluirAlbum('${escaparHTML(a.id)}')">
+                  Excluir
+                </button>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    });
+  }
+
+  function renderizarFotosEdicaoAlbum() {
+    const grid = document.getElementById('gridFotosEdicaoAlbum');
+    const qtdEl = document.getElementById('qtdFotosEdicao');
+    if (qtdEl) qtdEl.textContent = String(fotosEdicaoTemporarias.length);
+    if (!grid) return;
+
+    if (!fotosEdicaoTemporarias.length) {
+      grid.innerHTML = '<p style="color:#9ca3af;">Nenhuma foto neste álbum no momento.</p>';
+      return;
+    }
+
+    grid.innerHTML = fotosEdicaoTemporarias.map((foto, idx) => `
+      <article class="supporter-card">
+        ${typeof renderizarImagemSegura === 'function'
+          ? renderizarImagemSegura(foto, `Foto ${idx + 1}`)
+          : `<div class="img-frame"><img src="${escaparHTML(foto)}" alt="Foto ${idx + 1}" class="img-fade is-loaded"></div>`}
+        <div class="supporter-body" style="padding:10px;">
+          <button type="button" class="btn-outline w-full" style="border-color:#ef4444; color:#ef4444; min-height:36px;" onclick="removerFotoEdicaoAlbum(${idx})">
+            Remover Foto ${idx + 1}
+          </button>
+        </div>
+      </article>
+    `).join('');
+  }
+
+  window.removerFotoEdicaoAlbum = (index) => {
+    fotosEdicaoTemporarias.splice(index, 1);
+    renderizarFotosEdicaoAlbum();
+  };
+
+  window.abrirModalEditarAlbum = (albumId) => {
+    const album = albunsAdminCache.find((a) => a.id === albumId);
+    const modal = document.getElementById('modalEditarAlbum');
+    if (!album || !modal) return;
+
+    document.getElementById('editAlbumId').value = album.id;
+    document.getElementById('editNomeAlbum').value = album.nome || '';
+    document.getElementById('editCategoriaAlbum').value = album.categoria || 'JOGOS';
+    document.getElementById('editNovasFotosInput').value = '';
+    const statusEl = document.getElementById('statusEdicaoAlbum');
+    if (statusEl) statusEl.textContent = '';
+
+    fotosEdicaoTemporarias = Array.isArray(album.fotosBase64) ? [...album.fotosBase64] : [];
+    renderizarFotosEdicaoAlbum();
+    modal.classList.remove('hidden');
+  };
+
+  function fecharModalEdicaoAlbum() {
+    document.getElementById('modalEditarAlbum')?.classList.add('hidden');
+    fotosEdicaoTemporarias = [];
+  }
+
+  document.getElementById('fecharModalEditarAlbum')?.addEventListener('click', fecharModalEdicaoAlbum);
+  document.getElementById('btnCancelarEdicaoAlbum')?.addEventListener('click', fecharModalEdicaoAlbum);
+  document.getElementById('modalEditarAlbum')?.addEventListener('click', (e) => {
+    if (e.target.id === 'modalEditarAlbum') fecharModalEdicaoAlbum();
+  });
+
+  const formEditarAlbum = document.getElementById('formEditarAlbum');
+  if (formEditarAlbum && !formEditarAlbum.dataset.bound) {
+    formEditarAlbum.dataset.bound = 'true';
+    formEditarAlbum.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const albumId = document.getElementById('editAlbumId')?.value;
+      const nome = (document.getElementById('editNomeAlbum')?.value || '').trim();
+      const categoria = document.getElementById('editCategoriaAlbum')?.value || 'JOGOS';
+      const novasFotosFiles = Array.from(document.getElementById('editNovasFotosInput')?.files || []);
+      const statusEl = document.getElementById('statusEdicaoAlbum');
+      const btn = document.getElementById('btnSalvarEdicaoAlbum');
+
+      if (!albumId || !nome) return;
+      if (btn) btn.disabled = true;
+
+      try {
+        const fotosAtualizadas = [...fotosEdicaoTemporarias];
+
+        for (let i = 0; i < novasFotosFiles.length; i++) {
+          if (statusEl) {
+            statusEl.textContent = `Compactando nova foto ${i + 1} de ${novasFotosFiles.length}...`;
+          }
+          const b64 = await compactarImagemBase64(novasFotosFiles[i], 960, 0.7);
+          fotosAtualizadas.push(b64);
+        }
+
+        if (fotosAtualizadas.length > 30) {
+          alert('Limite máximo de 30 fotos por álbum. Remova algumas fotos antes de salvar.');
+          return;
+        }
+
+        if (statusEl) statusEl.textContent = 'Salvando alterações do álbum...';
+        await db.collection('albuns').doc(albumId).update({
+          nome,
+          categoria,
+          fotosBase64: fotosAtualizadas,
+          atualizadoEm: firebase.firestore.FieldValue.serverTimestamp()
+        });
+
+        fecharModalEdicaoAlbum();
+        alert('Álbum atualizado com sucesso!');
+      } catch (err) {
+        alert('Erro ao atualizar álbum: ' + err.message);
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    });
+  }
+
+  window.excluirAlbum = async (id) => {
+    if (!confirm('Tem certeza que deseja excluir este álbum permanentemente?')) return;
+    await db.collection('albuns').doc(id).delete();
+  };
 
   // 6. Histórico de Jogos / Listas Antigas
   function iniciarHistoricoJogos() {
@@ -588,7 +743,7 @@ document.addEventListener('DOMContentLoaded', () => {
               <span class="counter">${jogadores.length} inscritos</span>
             </div>
             <p style="font-size:0.84rem; color:#d1d5db; margin-top:6px;">
-              <strong>Branding:</strong> ${escaparHTML(h.brandingSelecionado || 'Padrão')} |
+              <strong>Briefing:</strong> ${escaparHTML(h.brandingSelecionado || 'Padrão')} |
               <strong>Horários:</strong> ${escaparHTML(h.horaPortao || '')} / ${escaparHTML(h.horaGame || '')}
             </p>
             ${h.especificacao ? `<p style="font-size:0.82rem; color:#9ca3af; margin-top:4px;"><strong>Especificação:</strong> ${escaparHTML(h.especificacao)}</p>` : ''}
