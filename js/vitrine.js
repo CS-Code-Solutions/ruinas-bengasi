@@ -474,11 +474,16 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     );
 
-  // 8. Modais de Lojista Cadastrado (apenas código necessário) vs Solicitação
+  // 8. Modais de Confirmar Presença (Apenas Código + WhatsApp) vs Solicitar Divulgação
   const modal = document.getElementById('modalApoiador');
   const campoCodigo = document.getElementById('campoCodigoLojista');
+  const campoWhatsConfirmacao = document.getElementById('campoWhatsConfirmacao');
+  const camposSolicitacaoCompleta = document.getElementById('camposSolicitacaoCompleta');
   const tipoInput = document.getElementById('tipoEnvioApoiador');
   const formApoiador = document.getElementById('formApoiador');
+
+  const inputCodigoLojista = document.getElementById('codigoLojista');
+  const inputWhatsConfirmacao = document.getElementById('whatsConfirmacaoLojista');
   const inputNomeLoja = document.getElementById('nomeLoja');
   const inputWhatsLoja = document.getElementById('whatsLoja');
   const inputTextoServico = document.getElementById('textoServico');
@@ -487,7 +492,10 @@ document.addEventListener('DOMContentLoaded', () => {
   function configurarModoModalApoiador(modo) {
     const isLojista = modo === 'lojista';
     if (tipoInput) tipoInput.value = modo;
+
     if (campoCodigo) campoCodigo.classList.toggle('hidden', !isLojista);
+    if (campoWhatsConfirmacao) campoWhatsConfirmacao.classList.toggle('hidden', !isLojista);
+    if (camposSolicitacaoCompleta) camposSolicitacaoCompleta.classList.toggle('hidden', isLojista);
 
     const titulo = document.getElementById('modalApoiadorTitulo');
     if (titulo) {
@@ -496,31 +504,13 @@ document.addEventListener('DOMContentLoaded', () => {
         : 'Solicitar Divulgação no Campo';
     }
 
-    const labelNome = document.getElementById('labelNomeLoja');
-    const labelWhats = document.getElementById('labelWhatsLoja');
-    const labelServico = document.getElementById('labelTextoServico');
-    const labelFoto = document.getElementById('labelFotoServico');
+    const btnSubmit = document.getElementById('btnSubmitApoiador');
+    if (btnSubmit) {
+      btnSubmit.textContent = isLojista ? 'Confirmar Presença' : 'Enviar Publicação';
+    }
 
-    if (labelNome) {
-      labelNome.textContent = isLojista
-        ? 'Nome da Loja / Apoiador (opcional — puxa do cadastro)'
-        : 'Nome da Loja / Apoiador';
-    }
-    if (labelWhats) {
-      labelWhats.textContent = isLojista
-        ? 'WhatsApp para Contato (opcional — puxa do cadastro)'
-        : 'WhatsApp para Contato';
-    }
-    if (labelServico) {
-      labelServico.textContent = isLojista
-        ? 'Serviço / Produtos que levará ao campo (opcional — puxa do cadastro)'
-        : 'Serviço / Produtos que levará ao campo';
-    }
-    if (labelFoto) {
-      labelFoto.textContent = isLojista
-        ? 'Foto / Banner do Serviço (opcional — puxa do cadastro)'
-        : 'Foto / Banner do Serviço (Compactação automática)';
-    }
+    if (inputCodigoLojista) inputCodigoLojista.required = isLojista;
+    if (inputWhatsConfirmacao) inputWhatsConfirmacao.required = isLojista;
 
     if (inputNomeLoja) inputNomeLoja.required = !isLojista;
     if (inputWhatsLoja) inputWhatsLoja.required = !isLojista;
@@ -567,8 +557,10 @@ document.addEventListener('DOMContentLoaded', () => {
       e.preventDefault();
 
       const btnSubmit = document.getElementById('btnSubmitApoiador') || formApoiador.querySelector('button[type="submit"]');
-      const tipo = tipoInput ? tipoInput.value : 'solicitacao';
-      const codigo = (document.getElementById('codigoLojista')?.value || '').trim();
+      const tipo = tipoInput ? tipoInput.value : 'lojista';
+      const codigo = (inputCodigoLojista?.value || '').trim();
+      const whatsConfirmacao = (inputWhatsConfirmacao?.value || '').trim();
+
       const nomeDigitado = (inputNomeLoja?.value || '').trim();
       const whatsDigitado = (inputWhatsLoja?.value || '').trim();
       const servicoDigitado = (inputTextoServico?.value || '').trim();
@@ -580,8 +572,8 @@ document.addEventListener('DOMContentLoaded', () => {
         const dataJogoAtual = formatarDataExibicao(configAtualCache.dataJogo || configAtualCache.listaAtivaData || '19/12/2026');
 
         if (tipo === 'lojista') {
-          if (!codigo) {
-            alert('Informe o código de acesso do lojista.');
+          if (!codigo || !whatsConfirmacao) {
+            alert('Informe o código de acesso e o WhatsApp para confirmar presença.');
             return;
           }
 
@@ -599,16 +591,19 @@ document.addEventListener('DOMContentLoaded', () => {
           const lojistaDoc = lojistaSnap.docs[0];
           const anterior = lojistaDoc.data() || {};
 
-          const nomeFinal = nomeDigitado || anterior.nome || 'Lojista Confirmado';
-          const whatsFinal = whatsDigitado || anterior.whatsapp || '';
-          const servicoFinal = servicoDigitado || anterior.descricao || 'Parceiro e lojista confirmado no campo.';
-          const imagemFinal = arquivo
-            ? await compactarImagemBase64(arquivo, 720, 0.7)
-            : (anterior.imagemBase64 || 'images/banner-share.jpg');
+          let solicitacaoAnterior = null;
+          if (anterior.apoiadorId) {
+            const apoDoc = await db.collection('apoiadores').doc(anterior.apoiadorId).get();
+            if (apoDoc.exists) solicitacaoAnterior = apoDoc.data();
+          }
+
+          const nomeFinal = anterior.nome || solicitacaoAnterior?.nomeLoja || 'Lojista Confirmado';
+          const servicoFinal = anterior.descricao || solicitacaoAnterior?.servico || 'Parceiro e lojista confirmado no campo.';
+          const imagemFinal = anterior.imagemBase64 || solicitacaoAnterior?.imagemBase64 || 'images/banner-share.jpg';
 
           await lojistaDoc.ref.set({
             nome: nomeFinal,
-            whatsapp: whatsFinal,
+            whatsapp: whatsConfirmacao,
             descricao: servicoFinal,
             imagemBase64: imagemFinal,
             viaCodigo: true,
@@ -618,9 +613,21 @@ document.addEventListener('DOMContentLoaded', () => {
             atualizadoEm: firebase.firestore.FieldValue.serverTimestamp()
           }, { merge: true });
 
+          if (anterior.apoiadorId) {
+            await db.collection('apoiadores').doc(anterior.apoiadorId).set({
+              nomeLoja: nomeFinal,
+              whatsapp: whatsConfirmacao,
+              servico: servicoFinal,
+              imagemBase64: imagemFinal,
+              aprovado: true,
+              exibirNaVitrine: true,
+              dataJogo: dataJogoAtual
+            }, { merge: true });
+          }
+
           formApoiador.reset();
           if (modal) modal.classList.add('hidden');
-          alert(`Presença confirmada para ${nomeFinal} usando os dados do cadastro!`);
+          alert(`Presença confirmada para ${nomeFinal}! Dados carregados do cadastro anterior.`);
           return;
         }
 
