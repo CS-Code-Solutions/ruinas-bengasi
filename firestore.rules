@@ -1,15 +1,33 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    function isAdmin() {
-      return request.auth != null &&
-        exists(/databases/$(database)/documents/admins/$(request.auth.uid)) &&
-        get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.ativo == true;
+
+    function isSignedIn() {
+      return request.auth != null;
     }
 
+    function isAdmin() {
+      return isSignedIn() && (
+        (
+          exists(/databases/$(database)/documents/admins/$(request.auth.uid)) &&
+          get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.ativo == true
+        ) || (
+          request.auth.token.email != null &&
+          exists(/databases/$(database)/documents/admins/$(request.auth.token.email)) &&
+          get(/databases/$(database)/documents/admins/$(request.auth.token.email)).data.ativo == true
+        )
+      );
+    }
+
+    function tamanhoValidoBase64(valor) {
+      return valor is string && valor.size() <= 950000;
+    }
+
+    // Lista de inscritos em tempo real (PMC x Exército)
     match /inscricoes_jogo/{docId} {
       allow read: if true;
-      allow create: if request.resource.data.nome is string
+      allow create: if request.resource.data.keys().hasOnly(['nome', 'faccao', 'pago', 'criadoEm'])
+        && request.resource.data.nome is string
         && request.resource.data.nome.size() > 0
         && request.resource.data.nome.size() <= 60
         && (request.resource.data.faccao == 'PMC' || request.resource.data.faccao == 'EXERCITO')
@@ -17,47 +35,78 @@ service cloud.firestore {
       allow update, delete: if isAdmin();
     }
 
+    // Mural de apoiadores e lojistas (público lê apenas aprovados; ADM lê e gerencia tudo)
     match /apoiadores/{docId} {
-      allow read: if resource.data.aprovado == true || isAdmin();
-      allow create: if request.resource.data.nomeLoja is string
+      allow read: if (resource != null && resource.data.aprovado == true) || isAdmin();
+      allow create: if request.resource.data.keys().hasOnly([
+          'nomeLoja',
+          'whatsapp',
+          'servico',
+          'imagemBase64',
+          'aprovado',
+          'criadoEm'
+        ])
+        && request.resource.data.nomeLoja is string
+        && request.resource.data.nomeLoja.size() > 0
+        && request.resource.data.nomeLoja.size() <= 80
+        && request.resource.data.whatsapp is string
+        && request.resource.data.whatsapp.size() <= 30
         && request.resource.data.servico is string
+        && request.resource.data.servico.size() > 0
+        && request.resource.data.servico.size() <= 300
+        && tamanhoValidoBase64(request.resource.data.imagemBase64)
         && request.resource.data.aprovado is bool;
       allow update, delete: if isAdmin();
     }
 
+    // Códigos de lojistas cadastrados
     match /lojistas_autorizados/{docId} {
       allow read: if true;
-      allow write: if isAdmin();
+      allow create, update, delete: if isAdmin();
     }
 
+    // Álbuns de fotos (Jogos, Operadores, Eventos)
     match /albuns/{docId} {
       allow read: if true;
-      allow write: if isAdmin();
+      allow create, update, delete: if isAdmin()
+        && request.resource.data.nome is string
+        && request.resource.data.nome.size() > 0
+        && request.resource.data.nome.size() <= 120
+        && request.resource.data.categoria is string
+        && request.resource.data.fotosBase64 is list
+        && request.resource.data.fotosBase64.size() <= 30;
     }
 
-    match /admins/{uid} {
-      allow read: if request.auth != null && request.auth.uid == uid;
+    // Configuração do jogo ativo (dia específico, horários, especificação e branding)
+    match /config_jogo/{docId} {
+      allow read: if true;
+      allow create, update, delete: if isAdmin();
+    }
+
+    // Brandings cadastrados para os jogos
+    match /brandings_jogo/{docId} {
+      allow read: if true;
+      allow create, update, delete: if isAdmin();
+    }
+
+    // Benefícios cadastrados (imagem ou vídeo)
+    match /beneficios_jogo/{docId} {
+      allow read: if true;
+      allow create, update, delete: if isAdmin();
+    }
+
+    // Histórico de jogos / listas antigas arquivadas (restrito ao ADM)
+    match /historico_jogos/{docId} {
+      allow read, create, update, delete: if isAdmin();
+    }
+
+    // Controle de permissões de administradores
+    match /admins/{docId} {
+      allow read: if isSignedIn() && (
+        request.auth.uid == docId ||
+        (request.auth.token.email != null && request.auth.token.email == docId)
+      );
       allow write: if false;
     }
   }
 }
-    match /config_jogo/{docId} {
-      allow read: if true;
-      allow write: if isAdmin();
-    }
-
-    match /brandings_jogo/{docId} {
-      allow read: if true;
-      allow write: if isAdmin();
-    }
-
-    match /beneficios_jogo/{docId} {
-      allow read: if true;
-      allow write: if isAdmin();
-    }
-
-    match /historico_jogos/{docId} {
-      allow read: if isAdmin();
-      allow create, update, delete: if isAdmin();
-    }
-
