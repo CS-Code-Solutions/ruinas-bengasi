@@ -3,16 +3,17 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <script src="js/anti-flicker.js?v=2"></script>
-  <title>Álbuns & Fotos | Ruínas Bengasi Airsoft</title>
+  <script src="js/anti-flicker.js?v=9"></script>
+  <title>Álbuns &amp; Fotos | Ruínas Bengasi Airsoft</title>
 
-  <meta name="description" content="Galeria oficial de fotos dos jogos, operadores e eventos no campo Ruínas Bengasi Airsoft.">
+  <meta name="description" content="Confira os álbuns oficiais de jogos, operadores e eventos do campo Ruínas Bengasi Airsoft.">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Ruínas Bengasi Airsoft">
-  <meta property="og:title" content="Álbuns de Operações — Ruínas Bengasi Airsoft">
-  <meta property="og:description" content="Confira fotos de jogos, operadores e eventos no Ruínas Bengasi.">
+  <meta property="og:title" content="Álbuns &amp; Fotos — Ruínas Bengasi Airsoft">
+  <meta property="og:description" content="Fotos dos jogos, operadores e eventos realizados no campo Ruínas Bengasi Airsoft.">
   <meta property="og:url" content="https://seudominio.com.br/galeria.html">
   <meta property="og:image" content="https://seudominio.com.br/images/banner-share.jpg">
+  <meta property="og:image:secure_url" content="https://seudominio.com.br/images/banner-share.jpg">
   <meta property="og:image:type" content="image/jpeg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
@@ -20,67 +21,104 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Black+Ops+One&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=2">
+  <link rel="stylesheet" href="css/style.css?v=9">
 </head>
 <body>
-  <header class="topbar">
-    <div class="container topbar-inner">
-      <div class="brand">
-        <img src="images/logo-bengasi.png" alt="Patch Ruínas Bengasi" class="brand-logo">
-        <div>
-          <span class="brand-tag">ARQUIVO FOTOGRÁFICO</span>
-          <h1>RUÍNAS BENGASI</h1>
-        </div>
+  <!-- Banner MP4 no topo com o logo no canto (sem texto sobreposto) -->
+  <section class="hero-video-stage" aria-label="Banner em vídeo do campo">
+    <div id="videoBannerFrame" class="video-banner-frame hero-video-frame" title="Clique para reproduzir novamente">
+      <div id="videoSkeleton" class="img-skeleton">CARREGANDO BANNER TÁTICO...</div>
+      <video
+        id="bannerVideoMp4"
+        class="video-banner-media"
+        autoplay
+        muted
+        playsinline
+        preload="auto"
+        poster="images/banner-share.jpg"
+      >
+        <source src="videos/banner-bengasi.mp4" type="video/mp4">
+      </video>
+
+      <!-- Logo PNG limpo no canto superior esquerdo (sem círculo e sem texto) -->
+      <a href="index.html" class="hero-logo-corner" aria-label="Ruínas Bengasi">
+        <img src="images/logob.png" alt="Logo Ruínas Bengasi" class="brand-logo">
+      </a>
+
+      <div id="videoReplayBadge" class="video-replay-badge hidden">
+        CLIQUE PARA REPRODUZIR NOVAMENTE
       </div>
-      <nav class="nav-links">
+      <div id="videoPlaceholderFallback" class="video-fallback-overlay">
+        <span class="badge-live">BANNER MP4 PRONTO PARA VÍDEO</span>
+        <p>Coloque seu vídeo em <code>videos/banner-bengasi.mp4</code> para exibir aqui.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Menu logo abaixo do vídeo -->
+  <header class="topbar sub-menu-bar">
+    <div class="container topbar-inner">
+      <nav class="nav-links nav-below-video" aria-label="Menu principal">
         <a href="index.html">Alistamento</a>
-        <a href="galeria.html" class="active">Álbuns & Fotos</a>
+        <a href="galeria.html" class="active">Álbuns &amp; Fotos</a>
         <a href="admin.html" class="btn-adm-nav">Comando ADM</a>
       </nav>
     </div>
   </header>
 
-  <main class="container" style="margin-top:20px;">
+  <main class="container">
     <section class="briefing-card">
-      <div class="briefing-header" style="margin-bottom:10px; border:none; padding-bottom:0;">
+      <div class="briefing-header">
         <div>
-          <span class="badge-live">REGISTROS DE CAMPO</span>
-          <h2>Álbuns de Jogos, Operadores e Eventos</h2>
+          <span class="badge-live">ARQUIVO FOTOGRÁFICO</span>
+          <h2>Álbuns de Operações &amp; Eventos</h2>
+        </div>
+        <div class="supporter-actions" id="filtrosCategoriaAlbum">
+          <button type="button" class="btn-primary" data-cat="TODOS">Todos</button>
+          <button type="button" class="btn-outline" data-cat="JOGOS">Jogos</button>
+          <button type="button" class="btn-outline" data-cat="OPERADORES">Operadores</button>
+          <button type="button" class="btn-outline" data-cat="EVENTOS">Eventos</button>
         </div>
       </div>
 
-      <!-- Filtros por Tipo de Álbum -->
-      <div id="filtrosAlbum" style="display:flex; gap:8px; flex-wrap:wrap; margin-top:10px;">
-        <button type="button" class="btn-primary filtro-btn" data-categoria="TODOS">Todos</button>
-        <button type="button" class="btn-outline filtro-btn" data-categoria="JOGOS">Jogos</button>
-        <button type="button" class="btn-outline filtro-btn" data-categoria="OPERADORES">Operadores</button>
-        <button type="button" class="btn-outline filtro-btn" data-categoria="EVENTOS">Eventos</button>
-      </div>
-    </section>
-
-    <!-- Lista de Álbuns -->
-    <section id="listaAlbuns" style="margin-top:20px; display:flex; flex-direction:column; gap:24px;">
-      <p style="color:#9ca3af;">Carregando álbuns...</p>
+      <div id="listaAlbuns" class="supporters-grid"></div>
     </section>
   </main>
 
-  <!-- Lightbox para ampliar foto -->
-  <div id="lightboxModal" class="modal hidden">
-    <div class="modal-content" style="max-width:760px;">
+  <!-- Modal Visualização de Álbum -->
+  <div id="modalAlbum" class="modal hidden">
+    <div class="modal-content" style="max-width:760px; max-height:88vh; overflow-y:auto;">
       <div class="modal-top">
-        <h3 id="lightboxTitulo">Foto da Operação</h3>
-        <button type="button" id="fecharLightbox" class="btn-close">&times;</button>
+        <h3 id="tituloModalAlbum">Álbum</h3>
+        <button type="button" id="fecharModalAlbum" class="btn-close">&times;</button>
       </div>
-      <img id="lightboxImg" src="" alt="Foto ampliada" style="width:100%; max-height:70vh; object-fit:contain; border-radius:8px; background:#0b0d0e;">
+      <div id="fotosModalAlbum" class="supporters-grid"></div>
     </div>
+  </div>
+
+  <!-- Banner Consentimento LGPD -->
+  <div id="lgpdBanner" class="lgpd-banner hidden">
+    <p>Usamos seu Nome/QRA apenas para a lista de jogo e portaria conforme a <a href="privacidade.html">LGPD e Política de Privacidade</a>.</p>
+    <button type="button" id="btnAceitarLgpd" class="btn-primary">Concordo</button>
   </div>
 
   <footer class="footer">
     <div class="container footer-inner">
-      <p>Ruínas Bengasi Airsoft — 379 R. Aurélio Pôrto</p>
+      <div>
+        <p>Ruínas Bengasi Airsoft — 379 R. Aurélio Pôrto</p>
+        <a
+          href="https://www.instagram.com/cs_code_solutions?exln=Ym1mNDMzYTYxa3d6"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="footer-signature"
+        >
+          Powered by CS Code Solutions
+        </a>
+      </div>
       <div class="footer-links">
-        <a href="index.html">Lista de Jogo</a>
+        <a href="index.html">Alistamento</a>
         <a href="privacidade.html">Política de Privacidade</a>
+        <a href="privacidade.html#lgpd">Termos LGPD</a>
       </div>
     </div>
   </footer>
@@ -88,8 +126,8 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-  <script src="js/firebase-config.js?v=2"></script>
-  <script src="js/utils.js?v=2"></script>
-  <script src="js/galeria.js?v=2"></script>
+  <script src="js/firebase-config.js?v=9"></script>
+  <script src="js/utils.js?v=9"></script>
+  <script src="js/galeria.js?v=9"></script>
 </body>
 </html>
