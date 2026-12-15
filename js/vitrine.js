@@ -5,13 +5,20 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   const cfg = window.BENGASI_CONFIG || {};
-  const VAGAS_PMC = cfg.vagasPmc || 26;
-  const VAGAS_EXERCITO = cfg.vagasExercito || 25;
+  const VAGAS_BASE_PADRAO = 25;
   const CHAVE_PIX = cfg.chavePix || '67.244.853/0001-40';
   const WHATSAPP_ADM = cfg.whatsappAdm || '555185435481';
 
+  let limiteInicialVagas = VAGAS_BASE_PADRAO;
+  let limiteMaximoJogadores = 0; // 0 = expansão automática +1 ao fechar a lista
+
+  let jogadoresPmcCache = [];
+  let jogadoresExercitoCache = [];
   let totalPmcAtual = 0;
   let totalExercitoAtual = 0;
+  let vagasAtivasPmc = VAGAS_BASE_PADRAO;
+  let vagasAtivasExercito = VAGAS_BASE_PADRAO;
+
   let brandingsCache = [];
   let configAtualCache = {
     titulo: 'Sábado 12/12/26 (Manhã)',
@@ -20,8 +27,33 @@ document.addEventListener('DOMContentLoaded', () => {
     horaBriefing: '08h15',
     horaGame: '08h30 às 12h00',
     especificacao: '',
-    brandingSelecionado: 'PMC Mercenário vs Exército Militar'
+    brandingSelecionado: 'PMC Mercenário vs Exército Militar',
+    limiteVagas: VAGAS_BASE_PADRAO,
+    limiteMaximoJogadores: 0
   };
+
+  // Calcula vagas ativas: inicia em 25 e cria +1 vaga ao fechar (até limiteMaximoJogadores se > 0)
+  function calcularVagasAtivas(qtdInscritos) {
+    const base = Math.max(1, Number(limiteInicialVagas) || VAGAS_BASE_PADRAO);
+    const teto = Number(limiteMaximoJogadores) || 0;
+
+    let slots = base;
+    if (qtdInscritos >= base) {
+      slots = qtdInscritos + 1;
+    }
+    if (teto > 0 && slots > teto) {
+      slots = teto;
+    }
+    return slots;
+  }
+
+  function atualizarListasFaccoes() {
+    vagasAtivasPmc = calcularVagasAtivas(totalPmcAtual);
+    vagasAtivasExercito = calcularVagasAtivas(totalExercitoAtual);
+
+    renderizarSlots('listaPmc', jogadoresPmcCache, vagasAtivasPmc, 'countPmc');
+    renderizarSlots('listaExercito', jogadoresExercitoCache, vagasAtivasExercito, 'countExercito');
+  }
 
   // 0. Controle do Banner em Vídeo MP4 (executa 1 vez e trava no último frame)
   const videoFrame = document.getElementById('videoBannerFrame') || document.querySelector('.video-banner-frame');
@@ -136,11 +168,12 @@ document.addEventListener('DOMContentLoaded', () => {
           else exercito.push(item);
         });
 
+        jogadoresPmcCache = pmc;
+        jogadoresExercitoCache = exercito;
         totalPmcAtual = pmc.length;
         totalExercitoAtual = exercito.length;
 
-        renderizarSlots('listaPmc', pmc, VAGAS_PMC, 'countPmc');
-        renderizarSlots('listaExercito', exercito, VAGAS_EXERCITO, 'countExercito');
+        atualizarListasFaccoes();
       },
       (err) => {
         console.error('Erro ao escutar lista de jogo:', err);
@@ -190,14 +223,16 @@ document.addEventListener('DOMContentLoaded', () => {
 
       if (!nome) return;
 
-      if (faccao === 'PMC' && totalPmcAtual >= VAGAS_PMC) {
-        alert('As vagas da facção PMC / MERCENÁRIO já foram preenchidas.');
-        return;
-      }
-
-      if (faccao === 'EXERCITO' && totalExercitoAtual >= VAGAS_EXERCITO) {
-        alert('As vagas da facção EXÉRCITO MILITAR já foram preenchidas.');
-        return;
+      const teto = Number(limiteMaximoJogadores) || 0;
+      if (teto > 0) {
+        if (faccao === 'PMC' && totalPmcAtual >= teto) {
+          alert(`O limite máximo de ${teto} jogadores na facção PMC / MERCENÁRIO foi atingido.`);
+          return;
+        }
+        if (faccao === 'EXERCITO' && totalExercitoAtual >= teto) {
+          alert(`O limite máximo de ${teto} jogadores na facção EXÉRCITO MILITAR foi atingido.`);
+          return;
+        }
       }
 
       if (btnSubmit) btnSubmit.disabled = true;
@@ -266,6 +301,9 @@ document.addEventListener('DOMContentLoaded', () => {
     const d = doc.data();
     configAtualCache = { ...configAtualCache, ...d };
 
+    limiteInicialVagas = Math.max(1, Number(d.limiteVagas) || VAGAS_BASE_PADRAO);
+    limiteMaximoJogadores = Math.max(0, Number(d.limiteMaximoJogadores) || 0);
+
     const elTitulo = document.getElementById('jogoTitulo');
     const elPortao = document.getElementById('horaPortao');
     const elBriefing = document.getElementById('horaBriefing');
@@ -276,6 +314,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (elBriefing && d.horaBriefing) elBriefing.textContent = d.horaBriefing;
     if (elGame && d.horaGame) elGame.textContent = d.horaGame;
 
+    atualizarListasFaccoes();
     atualizarExibicaoBriefing();
   });
 
