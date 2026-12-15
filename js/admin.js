@@ -37,11 +37,25 @@ document.addEventListener('DOMContentLoaded', () => {
     btnToggleMenu?.setAttribute('aria-expanded', 'false');
   }
 
-  btnToggleMenu?.addEventListener('click', () => {
+  btnToggleMenu?.addEventListener('click', (e) => {
+    e.stopPropagation();
     if (!menuHamburguer) return;
     const vaiAbrir = menuHamburguer.classList.contains('hidden');
     menuHamburguer.classList.toggle('hidden', !vaiAbrir);
     btnToggleMenu.setAttribute('aria-expanded', String(vaiAbrir));
+  });
+
+  document.addEventListener('click', (e) => {
+    if (!menuHamburguer || menuHamburguer.classList.contains('hidden')) return;
+    const alvo = e.target;
+    if (menuHamburguer.contains(alvo) || btnToggleMenu?.contains(alvo)) return;
+    fecharMenuHamburguer();
+  });
+
+  menuHamburguer?.querySelectorAll('a.adm-drawer-link').forEach((link) => {
+    link.addEventListener('click', () => {
+      fecharMenuHamburguer();
+    });
   });
 
   document.querySelectorAll('button[data-adm-sec]').forEach((btn) => {
@@ -385,7 +399,6 @@ document.addEventListener('DOMContentLoaded', () => {
         await limparColecaoCompleta('inscricoes_jogo');
         await limparColecaoCompleta('apoiadores');
 
-        // Desativa exibições anteriores na vitrine de lojistas da rodada encerrada mantendo o código válido para o lojista reativar na nova semana
         const lojistasSnap = await db.collection('lojistas_autorizados').get();
         if (!lojistasSnap.empty) {
           const batchLojistas = db.batch();
