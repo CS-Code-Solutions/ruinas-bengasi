@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <script src="js/anti-flicker.js?v=7"></script>
+  <script src="js/anti-flicker.js?v=9"></script>
   <title>Ruínas Bengasi Airsoft | Lista de Jogo e Operações</title>
 
   <meta name="description" content="Alistamento oficial Ruínas Bengasi Airsoft. Escolha sua facção (PMC Mercenário x Exército Militar), confira horários e garanta sua vaga.">
@@ -21,20 +21,44 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Black+Ops+One&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=7">
+  <link rel="stylesheet" href="css/style.css?v=9">
 </head>
 <body>
-  <!-- Cabeçalho Tático -->
-  <header class="topbar">
-    <div class="container topbar-inner">
-      <div class="brand">
+  <!-- Banner MP4 no topo com o logo no canto (sem texto sobreposto) -->
+  <section class="hero-video-stage" aria-label="Banner em vídeo do campo">
+    <div id="videoBannerFrame" class="video-banner-frame hero-video-frame" title="Clique para reproduzir novamente">
+      <div id="videoSkeleton" class="img-skeleton">CARREGANDO BANNER TÁTICO...</div>
+      <video
+        id="bannerVideoMp4"
+        class="video-banner-media"
+        autoplay
+        muted
+        playsinline
+        preload="auto"
+        poster="images/banner-share.jpg"
+      >
+        <source src="videos/banner-bengasi.mp4" type="video/mp4">
+      </video>
+
+      <!-- Logo PNG limpo no canto superior esquerdo (sem círculo e sem texto) -->
+      <a href="index.html" class="hero-logo-corner" aria-label="Ruínas Bengasi">
         <img src="images/logob.png" alt="Logo Ruínas Bengasi" class="brand-logo">
-        <div>
-          <span class="brand-tag">CAMPO CQB &amp; MATA</span>
-          <h1>RUÍNAS BENGASI</h1>
-        </div>
+      </a>
+
+      <div id="videoReplayBadge" class="video-replay-badge hidden">
+        CLIQUE PARA REPRODUZIR NOVAMENTE
       </div>
-      <nav class="nav-links">
+      <div id="videoPlaceholderFallback" class="video-fallback-overlay">
+        <span class="badge-live">BANNER MP4 PRONTO PARA VÍDEO</span>
+        <p>Coloque seu vídeo em <code>videos/banner-bengasi.mp4</code> para exibir aqui.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Menu logo abaixo do vídeo -->
+  <header class="topbar sub-menu-bar">
+    <div class="container topbar-inner">
+      <nav class="nav-links nav-below-video" aria-label="Menu principal">
         <a href="index.html" class="active">Alistamento</a>
         <a href="galeria.html">Álbuns &amp; Fotos</a>
         <a href="admin.html" class="btn-adm-nav">Comando ADM</a>
@@ -43,32 +67,7 @@
   </header>
 
   <main class="container">
-    <!-- Espaço para Banner em Vídeo MP4 (trava no último frame ao terminar; clique reproduz novamente) -->
-    <section class="video-banner-section" aria-label="Banner em vídeo do campo">
-      <div id="videoBannerFrame" class="video-banner-frame" title="Clique para reproduzir novamente">
-        <div id="videoSkeleton" class="img-skeleton">CARREGANDO BANNER TÁTICO...</div>
-        <video
-          id="bannerVideoMp4"
-          class="video-banner-media"
-          autoplay
-          muted
-          playsinline
-          preload="auto"
-          poster="images/banner-share.jpg"
-        >
-          <source src="videos/banner-bengasi.mp4" type="video/mp4">
-        </video>
-        <div id="videoReplayBadge" class="video-replay-badge hidden">
-          CLIQUE PARA REPRODUZIR NOVAMENTE
-        </div>
-        <div id="videoPlaceholderFallback" class="video-fallback-overlay">
-          <span class="badge-live">BANNER MP4 PRONTO PARA VÍDEO</span>
-          <p>Coloque seu vídeo em <code>videos/banner-bengasi.mp4</code> para exibir aqui.</p>
-        </div>
-      </div>
-    </section>
-
-    <!-- Briefing do Próximo Jogo -->
+    <!-- Informações Principais do Jogo -->
     <section class="briefing-card">
       <div class="briefing-header">
         <div>
@@ -145,6 +144,37 @@
         </div>
         <ol id="listaExercito" class="player-list"></ol>
       </div>
+    </section>
+
+    <!-- Briefing Selecionado e Especificação do Jogo (Após Posicionamento na Lista) -->
+    <section id="secaoBriefingJogo" class="briefing-card">
+      <div class="briefing-header">
+        <div>
+          <span class="badge-live">BRIEFING &amp; ESPECIFICAÇÃO DO JOGO</span>
+          <h3 id="briefingSelecionadoTitulo">PMC Mercenário vs Exército Militar</h3>
+        </div>
+        <span id="briefingDataBadge" class="counter">ATIVA</span>
+      </div>
+
+      <div id="briefingMidiaBox" class="hidden" style="margin-bottom:14px; max-width:420px;"></div>
+      <p id="briefingDescricaoExtra" style="color:#d1d5db; font-size:0.9rem; margin-bottom:10px;"></p>
+      <div id="especificacaoJogoTexto" class="info-box" style="margin-top:8px;">
+        <strong>Especificações da Missão / Regras</strong>
+        <p id="especificacaoJogoConteudo" style="color:#e5e7eb; margin-top:4px; white-space:pre-line;">
+          Aguardando especificação detalhada do comando para este jogo.
+        </p>
+      </div>
+    </section>
+
+    <!-- Benefícios do Jogo (Imagem ou Vídeo) -->
+    <section class="supporters-section">
+      <div class="section-head">
+        <div>
+          <h3>Benefícios &amp; Vantagens do Campo</h3>
+          <p>Destaques, equipamentos e condições especiais da operação</p>
+        </div>
+      </div>
+      <div id="gridBeneficios" class="supporters-grid"></div>
     </section>
 
     <!-- Mural de Apoiadores e Lojistas no Campo -->
@@ -227,8 +257,8 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-  <script src="js/firebase-config.js?v=7"></script>
-  <script src="js/utils.js?v=7"></script>
-  <script src="js/vitrine.js?v=7"></script>
+  <script src="js/firebase-config.js?v=9"></script>
+  <script src="js/utils.js?v=9"></script>
+  <script src="js/vitrine.js?v=9"></script>
 </body>
 </html>
