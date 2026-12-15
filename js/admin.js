@@ -13,6 +13,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const btnEntrar = document.getElementById('btnEntrarAdm');
 
   let jogadoresCacheAtual = [];
+  let apoiadoresCacheAtual = [];
   let albunsAdminCache = [];
   let fotosEdicaoTemporarias = [];
   let configJogoAtual = {
@@ -76,8 +77,6 @@ document.addEventListener('DOMContentLoaded', () => {
         btn.textContent = vaiAbrir ? 'Fechar Cadastro de Briefing' : '+ Cadastrar Novo Briefing';
       } else if (btn.id === 'btnToggleFormBeneficio') {
         btn.textContent = vaiAbrir ? 'Fechar Cadastro de Benefício' : '+ Cadastrar Benefício';
-      } else if (btn.id === 'btnToggleFormLojista') {
-        btn.textContent = vaiAbrir ? 'Fechar Cadastro de Lojista' : '+ Cadastrar Lojista / Código';
       } else if (btn.id === 'btnToggleFormAlbum') {
         btn.textContent = vaiAbrir ? 'Fechar Novo Álbum' : '+ Criar Novo Álbum';
       }
@@ -563,60 +562,86 @@ document.addEventListener('DOMContentLoaded', () => {
     await db.collection('beneficios_jogo').doc(id).delete();
   };
 
-  // 4. Gestão de Apoiadores e Lojistas Aceitos (Card com Nome, Descrição e Imagem na Página Inicial)
-  const formNovoCodigo = document.getElementById('formNovoCodigoLojista');
-  if (formNovoCodigo && !formNovoCodigo.dataset.bound) {
-    formNovoCodigo.dataset.bound = 'true';
-    formNovoCodigo.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const nome = (document.getElementById('nomeNovoLojista')?.value || '').trim();
-      const codigo = (document.getElementById('codigoNovoLojista')?.value || '').trim();
-      const whatsapp = (document.getElementById('whatsNovoLojista')?.value || '').trim();
-      const descricao = (document.getElementById('descricaoNovoLojista')?.value || '').trim();
-      const arquivo = document.getElementById('imagemNovoLojista')?.files?.[0];
+  // 4. Gestão de Apoiadores e Lojistas (Nome e Código Automáticos + Envio WhatsApp)
+  function gerarCodigoUnicoLojista() {
+    const num = Math.floor(1000 + Math.random() * 9000);
+    return `BENGASI-${num}`;
+  }
 
-      if (!nome || !codigo || !descricao || !arquivo) {
-        alert('Preencha nome, código, descrição e selecione uma imagem.');
-        return;
-      }
+  function gerarNomeAutomaticoLojista() {
+    const num = Math.floor(100 + Math.random() * 900);
+    return `Lojista Parceiro #${num}`;
+  }
 
-      const imagemBase64 = await compactarImagemBase64(arquivo, 720, 0.7);
+  function formatarLinkWhatsAppLojista(telefone, nomeLoja, codigo) {
+    let limpo = String(telefone || '').replace(/\D/g, '');
+    if (!limpo) return '';
+    if (!limpo.startsWith('55')) limpo = '55' + limpo;
+
+    const texto = encodeURIComponent(
+      `Olá *${nomeLoja}*! Sua solicitação no *Ruínas Bengasi Airsoft* foi aprovada.\n` +
+      `Seu código de acesso na Área do Lojista é: *${codigo}*`
+    );
+    return `https://wa.me/${limpo}?text=${texto}`;
+  }
+
+  const btnGerarNovoLojistaAuto = document.getElementById('btnGerarNovoLojistaAuto');
+  if (btnGerarNovoLojistaAuto && !btnGerarNovoLojistaAuto.dataset.bound) {
+    btnGerarNovoLojistaAuto.dataset.bound = 'true';
+    btnGerarNovoLojistaAuto.addEventListener('click', async () => {
+      const nomeAuto = gerarNomeAutomaticoLojista();
+      const codigoAuto = gerarCodigoUnicoLojista();
 
       await db.collection('lojistas_autorizados').add({
-        nome,
-        codigo,
-        whatsapp,
-        descricao,
-        imagemBase64,
-        exibirNaVitrine: true,
+        nome: nomeAuto,
+        codigo: codigoAuto,
         ativo: true,
+        exibirNaVitrine: false,
         criadoEm: firebase.firestore.FieldValue.serverTimestamp()
       });
 
-      e.target.reset();
-      ocultarFormularioAposSalvar('formNovoCodigoLojista', 'btnToggleFormLojista', '+ Cadastrar Lojista / Código');
-      alert('Lojista cadastrado e card publicado na página inicial!');
+      alert(`Lojista gerado automaticamente!\nNome: ${nomeAuto}\nCódigo: ${codigoAuto}`);
     });
   }
 
   function iniciarGestaoApoiadores() {
     db.collection('apoiadores').orderBy('criadoEm', 'desc').onSnapshot((snap) => {
       const div = document.getElementById('listaGestaoApoiadores');
+      apoiadoresCacheAtual = snap.docs.map((doc) => ({ id: doc.id, ...doc.data() }));
       if (!div) return;
 
-      div.innerHTML = snap.docs.map((doc) => {
-        const a = doc.data();
+      if (!apoiadoresCacheAtual.length) {
+        div.innerHTML = '<p style="color:#9ca3af;">Nenhuma solicitação ou lojista no momento.</p>';
+        return;
+      }
+
+      div.innerHTML = apoiadoresCacheAtual.map((a) => {
         const imagem = a.imagemBase64 || 'images/banner-share.jpg';
+        const nomeExibido = a.nomeLoja || gerarNomeAutomaticoLojista();
+        const codigoExibido = a.codigoAcesso || '';
+        const linkWpp = formatarLinkWhatsAppLojista(a.whatsapp, nomeExibido, codigoExibido || 'PENDENTE');
+
         return `
           <article class="supporter-card">
-            ${renderizarImagemSegura(imagem, a.nomeLoja)}
+            ${renderizarImagemSegura(imagem, nomeExibido)}
             <div class="supporter-body">
               <span class="badge-live">${a.aprovado ? 'ACEITO NA VITRINE' : 'AGUARDANDO APROVAÇÃO'}</span>
-              <h4>${escaparHTML(a.nomeLoja)}</h4>
-              <p>${escaparHTML(a.servico)}</p>
-              <div style="display:flex; gap:8px; flex-wrap:wrap;">
-                ${!a.aprovado ? `<button type="button" class="btn-primary" onclick="aprovarApoiador('${doc.id}')">Aceitar Lojista</button>` : ''}
-                <button type="button" class="btn-outline" style="border-color:#ef4444; color:#ef4444;" onclick="excluirApoiador('${doc.id}')">Excluir</button>
+              <h4>${escaparHTML(nomeExibido)}</h4>
+              <p>${escaparHTML(a.servico || '')}</p>
+              ${a.whatsapp ? `<p style="font-size:0.8rem; color:#9ca3af;">WhatsApp: ${escaparHTML(a.whatsapp)}</p>` : ''}
+              ${codigoExibido ? `<p style="font-size:0.82rem; color:#fbbf24;"><strong>Código:</strong> <code>${escaparHTML(codigoExibido)}</code></p>` : ''}
+              <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:8px;">
+                <button type="button" class="btn-primary" onclick="aceitarEGerarCodigoLojista('${a.id}')">
+                  ${a.aprovado && codigoExibido ? 'Regerar Código' : 'Aceitar & Gerar Código'}
+                </button>
+                ${
+                  linkWpp
+                    ? `<a href="${linkWpp}" target="_blank" rel="noopener noreferrer" class="btn-wpp">Enviar via WhatsApp</a>`
+                    : ''
+                }
+                <button type="button" class="btn-outline" style="border-color:#ef4444; color:#ef4444;" onclick="excluirApoiador('${a.id}')">
+                  Excluir
+                </button>
               </div>
             </div>
           </article>
@@ -625,9 +650,32 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  window.aprovarApoiador = async (id) => {
-    await db.collection('apoiadores').doc(id).update({ aprovado: true });
-    alert('Lojista aceito! O card com nome, descrição e imagem já aparece na página inicial.');
+  window.aceitarEGerarCodigoLojista = async (id) => {
+    const item = apoiadoresCacheAtual.find((x) => x.id === id);
+    if (!item) return;
+
+    const nomeFinal = (item.nomeLoja || '').trim() || gerarNomeAutomaticoLojista();
+    const codigoGerado = gerarCodigoUnicoLojista();
+
+    await db.collection('apoiadores').doc(id).set({
+      nomeLoja: nomeFinal,
+      codigoAcesso: codigoGerado,
+      aprovado: true
+    }, { merge: true });
+
+    await db.collection('lojistas_autorizados').add({
+      nome: nomeFinal,
+      codigo: codigoGerado,
+      whatsapp: item.whatsapp || '',
+      descricao: item.servico || '',
+      imagemBase64: item.imagemBase64 || '',
+      apoiadorId: id,
+      exibirNaVitrine: false,
+      ativo: true,
+      criadoEm: firebase.firestore.FieldValue.serverTimestamp()
+    });
+
+    alert(`Lojista aceito!\nNome: ${nomeFinal}\nCódigo automático: ${codigoGerado}\nUse "Enviar via WhatsApp" no card para mandar direto ao número cadastrado.`);
   };
 
   window.excluirApoiador = async (id) => {
