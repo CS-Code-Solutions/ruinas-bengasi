@@ -603,7 +603,12 @@ document.addEventListener('DOMContentLoaded', () => {
   function formatarLinkWhatsAppLojista(telefone, nomeLoja, codigo) {
     let limpo = String(telefone || '').replace(/\D/g, '');
     if (!limpo) return '';
-    if (!limpo.startsWith('55')) limpo = '55' + limpo;
+    if (limpo.length === 13 && limpo.startsWith('55')) {
+      limpo = limpo.slice(2);
+    }
+    if (!limpo.startsWith('55')) {
+      limpo = '55' + limpo;
+    }
 
     const texto = encodeURIComponent(
       `Olá *${nomeLoja}*! Sua solicitação no *Ruínas Bengasi Airsoft* foi aprovada para o jogo da semana.\n` +
