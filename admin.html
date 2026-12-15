@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <script src="js/anti-flicker.js?v=10"></script>
+  <script src="js/anti-flicker.js?v=11"></script>
   <title>Comando ADM | Ruínas Bengasi Airsoft</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Black+Ops+One&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=10">
-  <link rel="stylesheet" href="css/admin.css?v=10">
+  <link rel="stylesheet" href="css/style.css?v=11">
+  <link rel="stylesheet" href="css/admin.css?v=11">
 </head>
 <body class="admin-page-body">
   <!-- Cabeçalho apenas quando o painel autenticado estiver aberto -->
@@ -129,10 +129,16 @@
           </div>
         </form>
 
-        <!-- Cadastrar Novo Briefing -->
+        <!-- Cadastrar Novo Briefing (abre ao clicar no botão) -->
         <div style="margin-top:22px; padding-top:18px; border-top:1px solid var(--border-color);">
-          <h3 style="margin-bottom:10px;">Cadastrar Novo Briefing para Jogos</h3>
-          <form id="formNovoBranding">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:10px;">
+            <h3>Briefings para Jogos</h3>
+            <button type="button" id="btnToggleFormBriefing" class="btn-outline" data-target-form="formNovoBranding">
+              + Cadastrar Novo Briefing
+            </button>
+          </div>
+
+          <form id="formNovoBranding" class="hidden" style="margin-bottom:14px;">
             <div class="alistamento-form">
               <input type="text" id="nomeNovoBranding" placeholder="Nome do Briefing (ex: Operação Benghazi CQB)" required>
               <input type="text" id="descricaoNovoBranding" placeholder="Descrição / Identidade (ex: Facção Verde vs Areia)" required>
@@ -140,6 +146,7 @@
               <button type="submit" class="btn-outline">Salvar Briefing</button>
             </div>
           </form>
+
           <div id="listaBrandingsCadastrados" class="supporters-grid" style="margin-top:14px;"></div>
         </div>
       </section>
@@ -155,16 +162,19 @@
         <div id="listaGestaoJogadores"></div>
       </section>
 
-      <!-- 3. Cadastrar Benefícios com Imagem ou Vídeo -->
+      <!-- 3. Benefícios com Imagem ou Vídeo (cadastro abre ao clicar no botão) -->
       <section class="briefing-card">
         <div class="briefing-header">
           <div>
             <span class="badge-live">VANTAGENS &amp; MÍDIA</span>
-            <h2>Cadastrar Benefícios (Imagem ou Vídeo)</h2>
+            <h2>Benefícios (Imagem ou Vídeo)</h2>
           </div>
+          <button type="button" id="btnToggleFormBeneficio" class="btn-primary" data-target-form="formBeneficio">
+            + Cadastrar Benefício
+          </button>
         </div>
 
-        <form id="formBeneficio">
+        <form id="formBeneficio" class="hidden" style="margin-bottom:18px;">
           <div class="alistamento-form">
             <input type="text" id="tituloBeneficio" placeholder="Título do Benefício (ex: Recarga HPA / Sorteio / Combo)" required>
             <select id="tipoMidiaBeneficio" required>
@@ -197,30 +207,43 @@
           <button type="submit" id="btnSalvarBeneficio" class="btn-primary">Publicar Benefício</button>
         </form>
 
-        <div id="listaBeneficiosAdmin" class="supporters-grid" style="margin-top:18px;"></div>
+        <div id="listaBeneficiosAdmin" class="supporters-grid" style="margin-top:12px;"></div>
       </section>
 
-      <!-- 4. Apoiadores e Lojistas -->
+      <!-- 4. Apoiadores e Lojistas (cadastro de código abre ao clicar no botão) -->
       <section class="briefing-card">
-        <h2>Apoiadores e Lojistas (Aprovar / Excluir / Códigos)</h2>
-        <form id="formNovoCodigoLojista" class="alistamento-form" style="margin-bottom:18px;">
+        <div class="briefing-header">
+          <div>
+            <span class="badge-live">PARCEIROS NO CAMPO</span>
+            <h2>Apoiadores e Lojistas (Aprovar / Excluir / Códigos)</h2>
+          </div>
+          <button type="button" id="btnToggleFormLojista" class="btn-secondary" data-target-form="formNovoCodigoLojista">
+            + Cadastrar Código Lojista
+          </button>
+        </div>
+
+        <form id="formNovoCodigoLojista" class="alistamento-form hidden" style="margin-bottom:18px;">
           <input type="text" id="nomeNovoLojista" placeholder="Nome do Lojista Cadastrado" required>
           <input type="text" id="codigoNovoLojista" placeholder="Código de Acesso (ex: LOJA01)" required>
           <button type="submit" class="btn-secondary">Salvar Código Lojista</button>
         </form>
+
         <div id="listaGestaoApoiadores" class="supporters-grid"></div>
       </section>
 
-      <!-- 5. Criar, Editar e Excluir Álbuns com Fotos em Base64 -->
+      <!-- 5. Álbuns com Fotos em Base64 (cadastro abre ao clicar no botão) -->
       <section class="briefing-card">
         <div class="briefing-header">
           <div>
             <span class="badge-live">GALERIA &amp; MÍDIA</span>
             <h2>Álbuns de Fotos (Criar, Editar e Excluir)</h2>
           </div>
+          <button type="button" id="btnToggleFormAlbum" class="btn-primary" data-target-form="formCriarAlbum">
+            + Criar Novo Álbum
+          </button>
         </div>
 
-        <form id="formCriarAlbum">
+        <form id="formCriarAlbum" class="hidden" style="margin-bottom:18px;">
           <div class="alistamento-form">
             <input type="text" id="nomeAlbum" placeholder="Nome do Álbum (ex: Jogo Sábado 12/12)" required>
             <select id="categoriaAlbum" required>
@@ -237,7 +260,7 @@
           <button type="submit" id="btnSalvarAlbum" class="btn-primary">Publicar Álbum</button>
         </form>
 
-        <div id="listaAlbunsAdmin" class="supporters-grid" style="margin-top:20px;"></div>
+        <div id="listaAlbunsAdmin" class="supporters-grid" style="margin-top:12px;"></div>
       </section>
 
       <!-- 6. Histórico de Jogos / Listas Antigas -->
@@ -302,15 +325,15 @@
   <footer class="footer">
     <div class="container footer-inner">
       <div>
-        <p>Ruínas Bengasi Airsoft — 379 R. Aurélio Pôrto</p>
-        <a
-          href="https://www.instagram.com/cs_code_solutions?exln=Ym1mNDMzYTYxa3d6"
-          target="_blank"
-          rel="noopener noreferrer"
-          class="footer-signature"
-        >
-          Powered by CS Code Solutions
-        </a>
+        <p>© 2026 | Ruínas Bengasi</p>
+        <p class="footer-signature">
+          Powered by
+          <a
+            href="https://www.instagram.com/cs_code_solutions?exln=Ym1mNDMzYTYxa3d6"
+            target="_blank"
+            rel="noopener noreferrer"
+          >CS Code Solutions</a>
+        </p>
       </div>
       <div class="footer-links">
         <a href="index.html">Alistamento</a>
@@ -323,8 +346,8 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-  <script src="js/firebase-config.js?v=10"></script>
-  <script src="js/utils.js?v=10"></script>
-  <script src="js/admin.js?v=10"></script>
+  <script src="js/firebase-config.js?v=11"></script>
+  <script src="js/utils.js?v=11"></script>
+  <script src="js/admin.js?v=11"></script>
 </body>
 </html>
