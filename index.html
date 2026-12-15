@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <script src="js/anti-flicker.js?v=5"></script>
+  <script src="js/anti-flicker.js?v=7"></script>
   <title>Ruínas Bengasi Airsoft | Lista de Jogo e Operações</title>
 
   <meta name="description" content="Alistamento oficial Ruínas Bengasi Airsoft. Escolha sua facção (PMC Mercenário x Exército Militar), confira horários e garanta sua vaga.">
@@ -21,7 +21,7 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Black+Ops+One&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=5">
+  <link rel="stylesheet" href="css/style.css?v=7">
 </head>
 <body>
   <!-- Cabeçalho Tático -->
@@ -43,22 +43,24 @@
   </header>
 
   <main class="container">
-    <!-- Espaço para Banner em Vídeo MP4 -->
+    <!-- Espaço para Banner em Vídeo MP4 (trava no último frame ao terminar; clique reproduz novamente) -->
     <section class="video-banner-section" aria-label="Banner em vídeo do campo">
-      <div class="video-banner-frame">
+      <div id="videoBannerFrame" class="video-banner-frame" title="Clique para reproduzir novamente">
         <div id="videoSkeleton" class="img-skeleton">CARREGANDO BANNER TÁTICO...</div>
         <video
           id="bannerVideoMp4"
           class="video-banner-media"
           autoplay
           muted
-          loop
           playsinline
-          preload="metadata"
+          preload="auto"
           poster="images/banner-share.jpg"
         >
           <source src="videos/banner-bengasi.mp4" type="video/mp4">
         </video>
+        <div id="videoReplayBadge" class="video-replay-badge hidden">
+          CLIQUE PARA REPRODUZIR NOVAMENTE
+        </div>
         <div id="videoPlaceholderFallback" class="video-fallback-overlay">
           <span class="badge-live">BANNER MP4 PRONTO PARA VÍDEO</span>
           <p>Coloque seu vídeo em <code>videos/banner-bengasi.mp4</code> para exibir aqui.</p>
@@ -206,7 +208,12 @@
     <div class="container footer-inner">
       <div>
         <p>Ruínas Bengasi Airsoft — 379 R. Aurélio Pôrto</p>
-        <a href="https://www.instagram.com/cs_code_solutions?exln=Ym1mNDMzYTYxa3d6" target="_blank" rel="noopener" class="footer-signature">
+        <a
+          href="https://www.instagram.com/cs_code_solutions?exln=Ym1mNDMzYTYxa3d6"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="footer-signature"
+        >
           Powered by CS Code Solutions
         </a>
       </div>
@@ -220,8 +227,8 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-  <script src="js/firebase-config.js?v=5"></script>
-  <script src="js/utils.js?v=5"></script>
-  <script src="js/vitrine.js?v=5"></script>
+  <script src="js/firebase-config.js?v=7"></script>
+  <script src="js/utils.js?v=7"></script>
+  <script src="js/vitrine.js?v=7"></script>
 </body>
 </html>
