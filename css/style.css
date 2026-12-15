@@ -707,20 +707,22 @@ button,
   white-space: nowrap;
 }
 
-/* Rodapé & Assinatura CS Code Solutions */
+/* Rodapé Centralizado & Assinatura CS Code Solutions (sem cor roxa) */
 .footer {
   margin-top: 40px;
   border-top: 1px solid var(--border-color);
-  padding: 20px 0;
+  padding: 24px 0;
   color: var(--text-muted);
   font-size: 0.84rem;
+  text-align: center;
 }
 
 .footer-inner {
   display: flex;
-  justify-content: space-between;
+  flex-direction: column;
+  justify-content: center;
   align-items: center;
-  flex-wrap: wrap;
+  text-align: center;
   gap: 12px;
 }
 
@@ -731,22 +733,28 @@ button,
   font-size: 0.82rem;
 }
 
-.footer-signature a {
+.footer-signature a,
+.footer-signature a:visited,
+.footer-signature a:active {
   color: var(--army-accent);
   font-weight: 700;
   text-decoration: none;
 }
 
 .footer-signature a:hover {
+  color: var(--army-accent);
   text-decoration: underline;
 }
 
 .footer-links {
   display: flex;
   gap: 16px;
+  justify-content: center;
+  flex-wrap: wrap;
 }
 
-.footer-links a {
+.footer-links a,
+.footer-links a:visited {
   color: var(--text-muted);
   text-decoration: none;
 }
