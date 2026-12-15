@@ -21,6 +21,8 @@ document.addEventListener('DOMContentLoaded', () => {
     horaPortao: '07h30',
     horaBriefing: '08h15',
     horaGame: '08h30 às 12h00',
+    limiteVagas: 25,
+    limiteMaximoJogadores: 0,
     especificacao: '',
     brandingSelecionado: 'PMC Mercenário vs Exército Militar'
   };
@@ -186,7 +188,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // 1. Configuração do Jogo por Dia Específico, Especificação e Briefing/Branding
+  // 1. Configuração do Jogo por Dia Específico, Limites de Jogadores, Especificação e Briefing/Branding
   function carregarConfigJogoAtual() {
     db.collection('config_jogo').doc('atual').onSnapshot((doc) => {
       if (!doc.exists) return;
@@ -198,6 +200,8 @@ document.addEventListener('DOMContentLoaded', () => {
       const inputPortao = document.getElementById('horaPortaoInput');
       const inputBriefing = document.getElementById('horaBriefingInput');
       const inputGame = document.getElementById('horaGameInput');
+      const inputLimiteVagas = document.getElementById('limiteVagasInput');
+      const inputLimiteMax = document.getElementById('limiteMaximoJogadoresInput');
       const inputEspec = document.getElementById('especificacaoJogoInput');
       const selectBrand = document.getElementById('selectBrandingJogo');
 
@@ -206,6 +210,8 @@ document.addEventListener('DOMContentLoaded', () => {
       if (inputPortao && d.horaPortao) inputPortao.value = d.horaPortao;
       if (inputBriefing && d.horaBriefing) inputBriefing.value = d.horaBriefing;
       if (inputGame && d.horaGame) inputGame.value = d.horaGame;
+      if (inputLimiteVagas) inputLimiteVagas.value = String(Math.max(1, Number(d.limiteVagas) || 25));
+      if (inputLimiteMax) inputLimiteMax.value = String(Math.max(0, Number(d.limiteMaximoJogadores) || 0));
       if (inputEspec && typeof d.especificacao === 'string') inputEspec.value = d.especificacao;
       if (selectBrand && d.brandingSelecionado) {
         const existeOpcao = Array.from(selectBrand.options).some((opt) => opt.value === d.brandingSelecionado);
@@ -221,12 +227,17 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function obterDadosFormularioJogo() {
+    const limiteVagas = Math.max(1, Number(document.getElementById('limiteVagasInput')?.value) || 25);
+    const limiteMaximoJogadores = Math.max(0, Number(document.getElementById('limiteMaximoJogadoresInput')?.value) || 0);
+
     return {
       dataJogo: (document.getElementById('dataEspecificaJogo')?.value || '').trim(),
       titulo: (document.getElementById('tituloListaJogo')?.value || '').trim(),
       horaPortao: (document.getElementById('horaPortaoInput')?.value || '07h30').trim(),
       horaBriefing: (document.getElementById('horaBriefingInput')?.value || '08h15').trim(),
       horaGame: (document.getElementById('horaGameInput')?.value || '08h30 às 12h00').trim(),
+      limiteVagas,
+      limiteMaximoJogadores,
       especificacao: (document.getElementById('especificacaoJogoInput')?.value || '').trim(),
       brandingSelecionado: document.getElementById('selectBrandingJogo')?.value || 'PMC Mercenário vs Exército Militar',
       atualizadoEm: firebase.firestore.FieldValue.serverTimestamp()
@@ -242,7 +253,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (!dados.titulo) return;
 
       await db.collection('config_jogo').doc('atual').set(dados, { merge: true });
-      alert('Especificação do jogo e briefing salvos!');
+      alert('Especificação, limites de jogadores e briefing salvos!');
     });
   }
 
@@ -267,6 +278,8 @@ document.addEventListener('DOMContentLoaded', () => {
           horaPortao: configJogoAtual.horaPortao || '07h30',
           horaBriefing: configJogoAtual.horaBriefing || '08h15',
           horaGame: configJogoAtual.horaGame || '08h30 às 12h00',
+          limiteVagas: Number(configJogoAtual.limiteVagas) || 25,
+          limiteMaximoJogadores: Number(configJogoAtual.limiteMaximoJogadores) || 0,
           especificacao: configJogoAtual.especificacao || '',
           brandingSelecionado: configJogoAtual.brandingSelecionado || '',
           totalInscritos: jogadoresCacheAtual.length,
