@@ -25,6 +25,9 @@ document.addEventListener('DOMContentLoaded', () => {
     limiteVagas: 25,
     limiteMaximoJogadores: 70,
     especificacao: '',
+    especificacaoVideoTipo: 'NENHUM',
+    especificacaoVideoUrl: '',
+    especificacaoVideoBase64: '',
     brandingSelecionado: 'PMC Mercenário vs Exército Militar'
   };
 
@@ -75,8 +78,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
       if (btn.id === 'btnToggleFormBriefing') {
         btn.textContent = vaiAbrir ? 'Fechar Cadastro de Briefing' : '+ Cadastrar Novo Briefing';
-      } else if (btn.id === 'btnToggleFormBeneficio') {
-        btn.textContent = vaiAbrir ? 'Fechar Cadastro de Benefício' : '+ Cadastrar Benefício';
       } else if (btn.id === 'btnToggleFormAlbum') {
         btn.textContent = vaiAbrir ? 'Fechar Novo Álbum' : '+ Criar Novo Álbum';
       }
@@ -145,7 +146,6 @@ document.addEventListener('DOMContentLoaded', () => {
       carregarConfigJogoAtual();
       iniciarBrandings();
       iniciarGestaoJogadores();
-      iniciarBeneficiosAdmin();
       iniciarGestaoApoiadores();
       iniciarAlbunsAdmin();
       iniciarHistoricoJogos();
@@ -187,7 +187,35 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // 1. Configuração do Jogo por Dia Específico, Limites de Jogadores, Especificação e Briefing/Branding
+  // Controle dos campos de vídeo explicativo na Especificação do Jogo
+  const tipoVideoEspecSelect = document.getElementById('tipoVideoEspecificacao');
+  const blocoUrlVideoEspec = document.getElementById('blocoUrlVideoEspecificacao');
+  const blocoArquivoVideoEspec = document.getElementById('blocoArquivoVideoEspecificacao');
+
+  function atualizarCamposVideoEspecificacao() {
+    const tipo = tipoVideoEspecSelect?.value || 'NENHUM';
+    blocoUrlVideoEspec?.classList.toggle('hidden', tipo !== 'URL');
+    blocoArquivoVideoEspec?.classList.toggle('hidden', tipo !== 'ARQUIVO');
+  }
+
+  tipoVideoEspecSelect?.addEventListener('change', atualizarCamposVideoEspecificacao);
+  atualizarCamposVideoEspecificacao();
+
+  function atualizarStatusVideoEspecificacao(dados) {
+    const statusEl = document.getElementById('statusVideoEspecificacaoAtual');
+    if (!statusEl) return;
+
+    const tipo = dados?.especificacaoVideoTipo || 'NENHUM';
+    if (tipo === 'URL' && dados?.especificacaoVideoUrl) {
+      statusEl.textContent = `Vídeo explicativo ativo (Link/MP4): ${dados.especificacaoVideoUrl}`;
+    } else if (tipo === 'ARQUIVO' && dados?.especificacaoVideoBase64) {
+      statusEl.textContent = 'Vídeo explicativo ativo (Arquivo carregado).';
+    } else {
+      statusEl.textContent = '';
+    }
+  }
+
+  // 1. Configuração do Jogo por Dia Específico, Limites de Jogadores, Especificação, Vídeo e Briefing/Branding
   function carregarConfigJogoAtual() {
     db.collection('config_jogo').doc('atual').onSnapshot((doc) => {
       if (!doc.exists) return;
@@ -203,6 +231,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const inputLimiteMax = document.getElementById('limiteMaximoJogadoresInput');
       const inputEspec = document.getElementById('especificacaoJogoInput');
       const selectBrand = document.getElementById('selectBrandingJogo');
+      const inputUrlVideo = document.getElementById('urlVideoEspecificacao');
 
       if (inputData && d.dataJogo) inputData.value = d.dataJogo;
       if (inputTitulo && d.titulo) inputTitulo.value = d.titulo;
@@ -224,12 +253,49 @@ document.addEventListener('DOMContentLoaded', () => {
         }
         selectBrand.value = d.brandingSelecionado;
       }
+
+      if (tipoVideoEspecSelect) {
+        tipoVideoEspecSelect.value = d.especificacaoVideoTipo || 'NENHUM';
+        atualizarCamposVideoEspecificacao();
+      }
+      if (inputUrlVideo) {
+        inputUrlVideo.value = d.especificacaoVideoUrl || '';
+      }
+      atualizarStatusVideoEspecificacao(d);
     });
   }
 
-  function obterDadosFormularioJogo() {
+  async function obterDadosFormularioJogo() {
     const limiteVagas = Math.max(1, Number(document.getElementById('limiteVagasInput')?.value) || 25);
     const limiteMaximoJogadores = Math.max(0, Number(document.getElementById('limiteMaximoJogadoresInput')?.value) || 0);
+    const tipoVideo = tipoVideoEspecSelect?.value || 'NENHUM';
+
+    let especificacaoVideoUrl = '';
+    let especificacaoVideoBase64 = '';
+
+    if (tipoVideo === 'URL') {
+      especificacaoVideoUrl = (document.getElementById('urlVideoEspecificacao')?.value || '').trim();
+      if (!especificacaoVideoUrl) {
+        throw new Error('Informe o link ou caminho do vídeo explicativo.');
+      }
+    } else if (tipoVideo === 'ARQUIVO') {
+      const vidFile = document.getElementById('arquivoVideoEspecificacao')?.files?.[0];
+      if (vidFile) {
+        if (vidFile.size > 700 * 1024) {
+          throw new Error('Para salvar direto no Firestore sem estourar o limite de 1 MB, use um vídeo curto de até 700 KB ou escolha "Link / Caminho de Vídeo MP4".');
+        }
+        especificacaoVideoBase64 = await new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(reader.result);
+          reader.onerror = () => reject(new Error('Falha ao ler o vídeo explicativo.'));
+          reader.readAsDataURL(vidFile);
+        });
+      } else if (configJogoAtual.especificacaoVideoTipo === 'ARQUIVO' && configJogoAtual.especificacaoVideoBase64) {
+        especificacaoVideoBase64 = configJogoAtual.especificacaoVideoBase64;
+      } else {
+        throw new Error('Selecione um arquivo de vídeo explicativo curto.');
+      }
+    }
 
     return {
       dataJogo: (document.getElementById('dataEspecificaJogo')?.value || '').trim(),
@@ -240,6 +306,9 @@ document.addEventListener('DOMContentLoaded', () => {
       limiteVagas,
       limiteMaximoJogadores,
       especificacao: (document.getElementById('especificacaoJogoInput')?.value || '').trim(),
+      especificacaoVideoTipo: tipoVideo,
+      especificacaoVideoUrl,
+      especificacaoVideoBase64,
       brandingSelecionado: document.getElementById('selectBrandingJogo')?.value || 'PMC Mercenário vs Exército Militar',
       atualizadoEm: firebase.firestore.FieldValue.serverTimestamp()
     };
@@ -250,32 +319,48 @@ document.addEventListener('DOMContentLoaded', () => {
     formConfigJogoDia.dataset.bound = 'true';
     formConfigJogoDia.addEventListener('submit', async (e) => {
       e.preventDefault();
-      const dados = obterDadosFormularioJogo();
-      if (!dados.titulo) return;
+      try {
+        const dados = await obterDadosFormularioJogo();
+        if (!dados.titulo) return;
 
-      await db.collection('config_jogo').doc('atual').set(dados, { merge: true });
-      const tetoPorLado = dados.limiteMaximoJogadores > 0
-        ? `${Math.floor(dados.limiteMaximoJogadores / 2)} por facção (${dados.limiteMaximoJogadores} total)`
-        : 'expansão contínua';
-      alert(`Configuração salva! Início: ${dados.limiteVagas} por facção | Teto: ${tetoPorLado}.`);
+        await db.collection('config_jogo').doc('atual').set(dados, { merge: true });
+        const inputArq = document.getElementById('arquivoVideoEspecificacao');
+        if (inputArq) inputArq.value = '';
+        atualizarStatusVideoEspecificacao(dados);
+
+        const tetoPorLado = dados.limiteMaximoJogadores > 0
+          ? `${Math.floor(dados.limiteMaximoJogadores / 2)} por facção (${dados.limiteMaximoJogadores} total)`
+          : 'expansão contínua';
+        alert(`Configuração salva! Início: ${dados.limiteVagas} por facção | Teto: ${tetoPorLado}.`);
+      } catch (err) {
+        alert(err.message);
+      }
     });
+  }
+
+  async function limparColecaoCompleta(colecaoNome) {
+    const snap = await db.collection(colecaoNome).get();
+    if (snap.empty) return;
+    const batch = db.batch();
+    snap.docs.forEach((doc) => batch.delete(doc.ref));
+    await batch.commit();
   }
 
   const btnArquivarENovaLista = document.getElementById('btnArquivarENovaLista');
   if (btnArquivarENovaLista && !btnArquivarENovaLista.dataset.bound) {
     btnArquivarENovaLista.dataset.bound = 'true';
     btnArquivarENovaLista.addEventListener('click', async () => {
-      const novaConfig = obterDadosFormularioJogo();
-      if (!novaConfig.dataJogo || !novaConfig.titulo) {
-        alert('Informe a Data do Jogo e o Título/Turno da nova lista.');
-        return;
-      }
-
-      if (!confirm(`Arquivar a lista atual no histórico e iniciar a lista de "${novaConfig.titulo}" (${novaConfig.dataJogo})?`)) {
-        return;
-      }
-
       try {
+        const novaConfig = await obterDadosFormularioJogo();
+        if (!novaConfig.dataJogo || !novaConfig.titulo) {
+          alert('Informe a Data do Jogo e o Título/Turno da nova lista.');
+          return;
+        }
+
+        if (!confirm(`Arquivar a lista atual no histórico, limpar solicitações de lojistas e iniciar a lista de "${novaConfig.titulo}" (${novaConfig.dataJogo})?`)) {
+          return;
+        }
+
         await db.collection('historico_jogos').add({
           dataJogo: configJogoAtual.dataJogo || '',
           titulo: configJogoAtual.titulo || 'Jogo Anterior',
@@ -285,6 +370,8 @@ document.addEventListener('DOMContentLoaded', () => {
           limiteVagas: Number(configJogoAtual.limiteVagas) || 25,
           limiteMaximoJogadores: Number(configJogoAtual.limiteMaximoJogadores) || 0,
           especificacao: configJogoAtual.especificacao || '',
+          especificacaoVideoTipo: configJogoAtual.especificacaoVideoTipo || 'NENHUM',
+          especificacaoVideoUrl: configJogoAtual.especificacaoVideoUrl || '',
           brandingSelecionado: configJogoAtual.brandingSelecionado || '',
           totalInscritos: jogadoresCacheAtual.length,
           jogadores: jogadoresCacheAtual.map((j) => ({
@@ -295,17 +382,29 @@ document.addEventListener('DOMContentLoaded', () => {
           arquivadoEm: firebase.firestore.FieldValue.serverTimestamp()
         });
 
-        const snap = await db.collection('inscricoes_jogo').get();
-        const batch = db.batch();
-        snap.docs.forEach((doc) => batch.delete(doc.ref));
-        await batch.commit();
+        await limparColecaoCompleta('inscricoes_jogo');
+        await limparColecaoCompleta('apoiadores');
+
+        // Desativa exibições anteriores na vitrine de lojistas da rodada encerrada mantendo o código válido para o lojista reativar na nova semana
+        const lojistasSnap = await db.collection('lojistas_autorizados').get();
+        if (!lojistasSnap.empty) {
+          const batchLojistas = db.batch();
+          lojistasSnap.docs.forEach((doc) => {
+            batchLojistas.set(doc.ref, {
+              exibirNaVitrine: false,
+              viaCodigo: false,
+              dataJogo: novaConfig.dataJogo
+            }, { merge: true });
+          });
+          await batchLojistas.commit();
+        }
 
         await db.collection('config_jogo').doc('atual').set({
           ...novaConfig,
           listaAtivaData: novaConfig.dataJogo
         }, { merge: true });
 
-        alert('Lista anterior salva no Histórico de Jogos e nova lista aberta!');
+        alert('Lista arquivada, solicitações de lojistas limpas para o encerramento do game e nova lista aberta!');
       } catch (err) {
         alert('Erro ao arquivar/criar nova lista: ' + err.message);
       }
@@ -441,128 +540,7 @@ document.addEventListener('DOMContentLoaded', () => {
     await db.collection('inscricoes_jogo').doc(id).delete();
   };
 
-  // 3. Cadastro de Benefícios com Imagem ou Vídeo
-  const tipoMidiaSelect = document.getElementById('tipoMidiaBeneficio');
-  const blocoImgBen = document.getElementById('blocoUploadImagemBeneficio');
-  const blocoUrlVidBen = document.getElementById('blocoUrlVideoBeneficio');
-  const blocoArqVidBen = document.getElementById('blocoArquivoVideoBeneficio');
-
-  function atualizarCamposMidiaBeneficio() {
-    const tipo = tipoMidiaSelect?.value || 'IMAGEM';
-    blocoImgBen?.classList.toggle('hidden', tipo !== 'IMAGEM');
-    blocoUrlVidBen?.classList.toggle('hidden', tipo !== 'VIDEO_URL');
-    blocoArqVidBen?.classList.toggle('hidden', tipo !== 'VIDEO_ARQUIVO');
-  }
-
-  tipoMidiaSelect?.addEventListener('change', atualizarCamposMidiaBeneficio);
-  atualizarCamposMidiaBeneficio();
-
-  const formBeneficio = document.getElementById('formBeneficio');
-  if (formBeneficio && !formBeneficio.dataset.bound) {
-    formBeneficio.dataset.bound = 'true';
-    formBeneficio.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const titulo = (document.getElementById('tituloBeneficio')?.value || '').trim();
-      const tipoMidia = tipoMidiaSelect?.value || 'IMAGEM';
-      const descricao = (document.getElementById('descricaoBeneficio')?.value || '').trim();
-      const btn = document.getElementById('btnSalvarBeneficio');
-      if (!titulo || !descricao) return;
-
-      if (btn) btn.disabled = true;
-      try {
-        let midiaUrl = '';
-        let midiaBase64 = '';
-
-        if (tipoMidia === 'IMAGEM') {
-          const imgFile = document.getElementById('arquivoImagemBeneficio')?.files?.[0];
-          if (!imgFile) {
-            alert('Selecione uma imagem para o benefício.');
-            return;
-          }
-          midiaBase64 = await compactarImagemBase64(imgFile, 800, 0.72);
-        } else if (tipoMidia === 'VIDEO_URL') {
-          midiaUrl = (document.getElementById('urlVideoBeneficio')?.value || '').trim();
-          if (!midiaUrl) {
-            alert('Informe o link ou caminho do vídeo.');
-            return;
-          }
-        } else if (tipoMidia === 'VIDEO_ARQUIVO') {
-          const vidFile = document.getElementById('arquivoVideoBeneficio')?.files?.[0];
-          if (!vidFile) {
-            alert('Selecione um arquivo de vídeo.');
-            return;
-          }
-          if (vidFile.size > 700 * 1024) {
-            alert('Para salvar direto no Firestore sem estourar o limite de 1 MB, use um vídeo curto de até 700 KB ou escolha "Link / Caminho de Vídeo MP4" (ex: videos/beneficio.mp4).');
-            return;
-          }
-          midiaBase64 = await new Promise((resolve, reject) => {
-            const reader = new FileReader();
-            reader.onload = () => resolve(reader.result);
-            reader.onerror = () => reject(new Error('Falha ao ler o vídeo.'));
-            reader.readAsDataURL(vidFile);
-          });
-        }
-
-        await db.collection('beneficios_jogo').add({
-          titulo,
-          descricao,
-          tipoMidia,
-          midiaUrl,
-          midiaBase64,
-          criadoEm: firebase.firestore.FieldValue.serverTimestamp()
-        });
-
-        formBeneficio.reset();
-        atualizarCamposMidiaBeneficio();
-        ocultarFormularioAposSalvar('formBeneficio', 'btnToggleFormBeneficio', '+ Cadastrar Benefício');
-        alert('Benefício publicado!');
-      } catch (err) {
-        alert('Erro ao salvar benefício: ' + err.message);
-      } finally {
-        if (btn) btn.disabled = false;
-      }
-    });
-  }
-
-  function iniciarBeneficiosAdmin() {
-    db.collection('beneficios_jogo').orderBy('criadoEm', 'desc').onSnapshot((snap) => {
-      const grid = document.getElementById('listaBeneficiosAdmin');
-      if (!grid) return;
-
-      if (snap.empty) {
-        grid.innerHTML = '<p style="color:#9ca3af;">Nenhum benefício cadastrado ainda.</p>';
-        return;
-      }
-
-      grid.innerHTML = snap.docs.map((doc) => {
-        const b = doc.data();
-        const srcVideo = b.tipoMidia === 'VIDEO_URL' ? b.midiaUrl : b.midiaBase64;
-        const midiaHtml = (b.tipoMidia === 'VIDEO_URL' || b.tipoMidia === 'VIDEO_ARQUIVO') && srcVideo
-          ? `<div class="img-frame"><video src="${escaparHTML(srcVideo)}" controls muted playsinline style="width:100%; height:100%; object-fit:cover;"></video></div>`
-          : renderizarImagemSegura(b.midiaBase64, b.titulo);
-
-        return `
-          <article class="supporter-card">
-            ${midiaHtml}
-            <div class="supporter-body">
-              <span class="badge-live">${escaparHTML(b.tipoMidia || 'IMAGEM')}</span>
-              <h4>${escaparHTML(b.titulo)}</h4>
-              <p>${escaparHTML(b.descricao)}</p>
-              <button type="button" class="btn-outline" style="border-color:#ef4444; color:#ef4444;" onclick="excluirBeneficio('${doc.id}')">Excluir</button>
-            </div>
-          </article>
-        `;
-      }).join('');
-    });
-  }
-
-  window.excluirBeneficio = async (id) => {
-    if (!confirm('Excluir este benefício?')) return;
-    await db.collection('beneficios_jogo').doc(id).delete();
-  };
-
-  // 4. Gestão de Apoiadores e Lojistas (Nome e Código Automáticos + Envio WhatsApp)
+  // 3. Gestão de Apoiadores e Lojistas (Nome e Código Automáticos + Envio WhatsApp)
   function gerarCodigoUnicoLojista() {
     const num = Math.floor(1000 + Math.random() * 9000);
     return `BENGASI-${num}`;
@@ -579,7 +557,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!limpo.startsWith('55')) limpo = '55' + limpo;
 
     const texto = encodeURIComponent(
-      `Olá *${nomeLoja}*! Sua solicitação no *Ruínas Bengasi Airsoft* foi aprovada.\n` +
+      `Olá *${nomeLoja}*! Sua solicitação no *Ruínas Bengasi Airsoft* foi aprovada para o jogo da semana.\n` +
       `Seu código de acesso na Área do Lojista é: *${codigo}*`
     );
     return `https://wa.me/${limpo}?text=${texto}`;
@@ -591,12 +569,15 @@ document.addEventListener('DOMContentLoaded', () => {
     btnGerarNovoLojistaAuto.addEventListener('click', async () => {
       const nomeAuto = gerarNomeAutomaticoLojista();
       const codigoAuto = gerarCodigoUnicoLojista();
+      const dataJogoAtual = String(configJogoAtual.dataJogo || '').trim();
 
       await db.collection('lojistas_autorizados').add({
         nome: nomeAuto,
         codigo: codigoAuto,
         ativo: true,
+        viaCodigo: false,
         exibirNaVitrine: false,
+        dataJogo: dataJogoAtual,
         criadoEm: firebase.firestore.FieldValue.serverTimestamp()
       });
 
@@ -658,11 +639,13 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const nomeFinal = (item.nomeLoja || '').trim() || gerarNomeAutomaticoLojista();
     const codigoGerado = gerarCodigoUnicoLojista();
+    const dataJogoAtual = String(item.dataJogo || configJogoAtual.dataJogo || '').trim();
 
     await db.collection('apoiadores').doc(id).set({
       nomeLoja: nomeFinal,
       codigoAcesso: codigoGerado,
-      aprovado: true
+      aprovado: true,
+      dataJogo: dataJogoAtual
     }, { merge: true });
 
     await db.collection('lojistas_autorizados').add({
@@ -672,12 +655,14 @@ document.addEventListener('DOMContentLoaded', () => {
       descricao: item.servico || '',
       imagemBase64: item.imagemBase64 || '',
       apoiadorId: id,
+      viaCodigo: false,
       exibirNaVitrine: false,
+      dataJogo: dataJogoAtual,
       ativo: true,
       criadoEm: firebase.firestore.FieldValue.serverTimestamp()
     });
 
-    alert(`Lojista aceito!\nNome: ${nomeFinal}\nCódigo automático: ${codigoGerado}\nUse "WhatsApp" no card para mandar direto ao número cadastrado.`);
+    alert(`Lojista aceito para o jogo da semana!\nNome: ${nomeFinal}\nCódigo automático: ${codigoGerado}\nUse "WhatsApp" no card para mandar direto ao número cadastrado.`);
   };
 
   window.excluirApoiador = async (id) => {
@@ -685,7 +670,7 @@ document.addEventListener('DOMContentLoaded', () => {
     await db.collection('apoiadores').doc(id).delete();
   };
 
-  // 5. Criar, Editar e Excluir Álbuns com Compactação Base64
+  // 4. Criar, Editar e Excluir Álbuns com Compactação Base64
   const formCriarAlbum = document.getElementById('formCriarAlbum');
   if (formCriarAlbum && !formCriarAlbum.dataset.bound) {
     formCriarAlbum.dataset.bound = 'true';
@@ -879,7 +864,7 @@ document.addEventListener('DOMContentLoaded', () => {
     await db.collection('albuns').doc(id).delete();
   };
 
-  // 6. Histórico de Jogos / Listas Antigas
+  // 5. Histórico de Jogos / Listas Antigas
   function iniciarHistoricoJogos() {
     db.collection('historico_jogos').orderBy('arquivadoEm', 'desc').onSnapshot((snap) => {
       const container = document.getElementById('listaHistoricoJogos');
