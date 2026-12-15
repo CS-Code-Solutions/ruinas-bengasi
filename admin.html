@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <script src="js/anti-flicker.js?v=8"></script>
+  <script src="js/anti-flicker.js?v=10"></script>
   <title>Comando ADM | Ruínas Bengasi Airsoft</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Black+Ops+One&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=8">
-  <link rel="stylesheet" href="css/admin.css?v=8">
+  <link rel="stylesheet" href="css/style.css?v=10">
+  <link rel="stylesheet" href="css/admin.css?v=10">
 </head>
 <body class="admin-page-body">
   <!-- Cabeçalho apenas quando o painel autenticado estiver aberto -->
@@ -67,11 +67,11 @@
 
     <!-- Painel Autenticado do Administrador -->
     <div id="painelAdm" class="hidden">
-      <!-- 1. Nova Lista por Dia Específico + Especificação + Branding Ativo -->
+      <!-- 1. Nova Lista por Dia Específico + Especificação + Briefing/Branding Ativo -->
       <section class="briefing-card">
         <div class="briefing-header">
           <div>
-            <span class="badge-live">CICLO DE JOGO &amp; BRANDING</span>
+            <span class="badge-live">CICLO DE JOGO &amp; BRIEFING</span>
             <h2>Criar Lista para Dia Específico &amp; Especificação do Jogo</h2>
           </div>
         </div>
@@ -87,7 +87,7 @@
               <input type="text" id="tituloListaJogo" placeholder="Ex: Sábado 19/12/26 (Manhã)" required>
             </div>
             <div class="form-group" style="flex:1; min-width:200px;">
-              <label for="selectBrandingJogo">Branding do Jogo (Após Posicionamento)</label>
+              <label for="selectBrandingJogo">Briefing do Jogo (Após Posicionamento)</label>
               <select id="selectBrandingJogo">
                 <option value="PMC Mercenário vs Exército Militar">PMC Mercenário vs Exército Militar</option>
               </select>
@@ -114,14 +114,14 @@
             <textarea
               id="especificacaoJogoInput"
               rows="3"
-              placeholder="Ex: Missão de tomada de setores nas ruínas. Após o posicionamento das facções na lista, o branding oficial será aplicado para definição de fardamento/braçadeira."
+              placeholder="Ex: Missão de tomada de setores nas ruínas. Após o posicionamento das facções na lista, o briefing oficial será exibido na descrição do jogo."
               required
             ></textarea>
           </div>
 
           <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:8px;">
             <button type="submit" id="btnSalvarConfigJogo" class="btn-secondary">
-              Salvar Especificação e Branding
+              Salvar Especificação e Briefing
             </button>
             <button type="button" id="btnArquivarENovaLista" class="btn-primary">
               Arquivar Lista Atual no Histórico e Abrir Nova Lista
@@ -129,15 +129,15 @@
           </div>
         </form>
 
-        <!-- Cadastrar Novo Branding -->
+        <!-- Cadastrar Novo Briefing -->
         <div style="margin-top:22px; padding-top:18px; border-top:1px solid var(--border-color);">
-          <h3 style="margin-bottom:10px;">Cadastrar Novo Branding para Jogos</h3>
+          <h3 style="margin-bottom:10px;">Cadastrar Novo Briefing para Jogos</h3>
           <form id="formNovoBranding">
             <div class="alistamento-form">
-              <input type="text" id="nomeNovoBranding" placeholder="Nome do Branding (ex: Operação Benghazi CQB)" required>
-              <input type="text" id="descricaoNovoBranding" placeholder="Resumo / Identidade (ex: Facção Verde vs Areia)" required>
+              <input type="text" id="nomeNovoBranding" placeholder="Nome do Briefing (ex: Operação Benghazi CQB)" required>
+              <input type="text" id="descricaoNovoBranding" placeholder="Descrição / Identidade (ex: Facção Verde vs Areia)" required>
               <input type="file" id="imagemNovoBranding" accept="image/*" required>
-              <button type="submit" class="btn-outline">Salvar Branding</button>
+              <button type="submit" class="btn-outline">Salvar Briefing</button>
             </div>
           </form>
           <div id="listaBrandingsCadastrados" class="supporters-grid" style="margin-top:14px;"></div>
@@ -211,9 +211,15 @@
         <div id="listaGestaoApoiadores" class="supporters-grid"></div>
       </section>
 
-      <!-- 5. Criar Álbum com Fotos em Base64 -->
+      <!-- 5. Criar, Editar e Excluir Álbuns com Fotos em Base64 -->
       <section class="briefing-card">
-        <h2>Criar Novo Álbum (Compactação Automática Base64)</h2>
+        <div class="briefing-header">
+          <div>
+            <span class="badge-live">GALERIA &amp; MÍDIA</span>
+            <h2>Álbuns de Fotos (Criar, Editar e Excluir)</h2>
+          </div>
+        </div>
+
         <form id="formCriarAlbum">
           <div class="alistamento-form">
             <input type="text" id="nomeAlbum" placeholder="Nome do Álbum (ex: Jogo Sábado 12/12)" required>
@@ -230,6 +236,8 @@
           <small id="statusCompactacao" style="color:#fbbf24; display:block; margin-bottom:10px;"></small>
           <button type="submit" id="btnSalvarAlbum" class="btn-primary">Publicar Álbum</button>
         </form>
+
+        <div id="listaAlbunsAdmin" class="supporters-grid" style="margin-top:20px;"></div>
       </section>
 
       <!-- 6. Histórico de Jogos / Listas Antigas -->
@@ -244,6 +252,52 @@
       </section>
     </div>
   </main>
+
+  <!-- Modal Editar Álbum (Renomear, Categoria, Remover ou Adicionar Fotos) -->
+  <div id="modalEditarAlbum" class="modal hidden">
+    <div class="modal-content" style="max-width:680px; max-height:90vh; overflow-y:auto;">
+      <div class="modal-top">
+        <h3>Editar Álbum</h3>
+        <button type="button" id="fecharModalEditarAlbum" class="btn-close">&times;</button>
+      </div>
+
+      <form id="formEditarAlbum">
+        <input type="hidden" id="editAlbumId">
+
+        <div class="alistamento-form">
+          <div class="form-group" style="flex:2; min-width:200px;">
+            <label for="editNomeAlbum">Nome do Álbum</label>
+            <input type="text" id="editNomeAlbum" required>
+          </div>
+          <div class="form-group" style="flex:1; min-width:160px;">
+            <label for="editCategoriaAlbum">Categoria</label>
+            <select id="editCategoriaAlbum" required>
+              <option value="JOGOS">Jogos</option>
+              <option value="OPERADORES">Operadores</option>
+              <option value="EVENTOS">Eventos</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group" style="margin-top:10px;">
+          <label for="editNovasFotosInput">Adicionar Novas Imagens ao Álbum</label>
+          <input type="file" id="editNovasFotosInput" accept="image/*" multiple>
+        </div>
+
+        <small id="statusEdicaoAlbum" style="color:#fbbf24; display:block; margin-bottom:10px;"></small>
+
+        <div class="form-group">
+          <label>Fotos Atuais do Álbum (<span id="qtdFotosEdicao">0</span>)</label>
+          <div id="gridFotosEdicaoAlbum" class="supporters-grid" style="margin-top:6px;"></div>
+        </div>
+
+        <div style="display:flex; gap:10px; justify-content:flex-end; flex-wrap:wrap; margin-top:14px;">
+          <button type="button" id="btnCancelarEdicaoAlbum" class="btn-outline">Cancelar</button>
+          <button type="submit" id="btnSalvarEdicaoAlbum" class="btn-primary">Salvar Alterações</button>
+        </div>
+      </form>
+    </div>
+  </div>
 
   <footer class="footer">
     <div class="container footer-inner">
@@ -269,8 +323,8 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-  <script src="js/firebase-config.js?v=8"></script>
-  <script src="js/utils.js?v=8"></script>
-  <script src="js/admin.js?v=8"></script>
+  <script src="js/firebase-config.js?v=10"></script>
+  <script src="js/utils.js?v=10"></script>
+  <script src="js/admin.js?v=10"></script>
 </body>
 </html>
