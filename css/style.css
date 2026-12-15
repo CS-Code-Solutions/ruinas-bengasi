@@ -326,6 +326,23 @@ code {
   color: var(--text-primary);
 }
 
+/* Visualização do Mapa do Campo */
+.map-preview-box {
+  width: 100%;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid var(--border-color);
+  background: #111417;
+}
+
+.map-preview-img {
+  width: 100%;
+  height: auto;
+  max-height: 540px;
+  object-fit: cover;
+  display: block;
+}
+
 .pix-box {
   border-style: dashed;
   border-color: rgba(197, 155, 89, 0.65);
