@@ -46,6 +46,18 @@ document.addEventListener('DOMContentLoaded', () => {
     return raw;
   }
 
+  function normalizarTelefoneWhatsapp(telefone) {
+    let limpo = String(telefone || '').replace(/\D/g, '');
+    if (!limpo) return '';
+    if (limpo.length === 13 && limpo.startsWith('55')) {
+      limpo = limpo.slice(2);
+    }
+    if (!limpo.startsWith('55')) {
+      limpo = '55' + limpo;
+    }
+    return limpo;
+  }
+
   function obterTetoPorFaccao() {
     const tetoTotal = Number(limiteMaximoTotalJogadores) || 0;
     if (tetoTotal <= 0) return 0;
@@ -418,11 +430,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const nome = d.nomeLoja || d.nome || 'Lojista Confirmado';
       const descricao = d.servico || d.descricao || 'Parceiro e lojista confirmado no campo.';
       const imagem = d.imagemBase64 || 'images/banner-share.jpg';
-
-      let wppLimpo = String(d.whatsapp || '').replace(/\D/g, '');
-      if (wppLimpo && !wppLimpo.startsWith('55')) {
-        wppLimpo = '55' + wppLimpo;
-      }
+      const wppLimpo = normalizarTelefoneWhatsapp(d.whatsapp);
 
       const imgBloco = typeof renderizarImagemSegura === 'function'
         ? renderizarImagemSegura(imagem, nome, 'supporter-img')
