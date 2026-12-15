@@ -30,6 +30,7 @@ window.BENGASI_CONFIG = {
   chavePix: "67.244.853/0001-40",
   bancoPix: "Mercado Pago",
   favorecidoPix: "LEANDRO FORTUNA",
+  whatsappAdm: "555185435481",
   vagasPmc: 26,
   vagasExercito: 25,
   logoPath: "images/logob.png",
