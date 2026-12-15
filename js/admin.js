@@ -22,7 +22,7 @@ document.addEventListener('DOMContentLoaded', () => {
     horaBriefing: '08h15',
     horaGame: '08h30 às 12h00',
     limiteVagas: 25,
-    limiteMaximoJogadores: 0,
+    limiteMaximoJogadores: 70,
     especificacao: '',
     brandingSelecionado: 'PMC Mercenário vs Exército Militar'
   };
@@ -211,7 +211,9 @@ document.addEventListener('DOMContentLoaded', () => {
       if (inputBriefing && d.horaBriefing) inputBriefing.value = d.horaBriefing;
       if (inputGame && d.horaGame) inputGame.value = d.horaGame;
       if (inputLimiteVagas) inputLimiteVagas.value = String(Math.max(1, Number(d.limiteVagas) || 25));
-      if (inputLimiteMax) inputLimiteMax.value = String(Math.max(0, Number(d.limiteMaximoJogadores) || 0));
+      if (inputLimiteMax && d.limiteMaximoJogadores !== undefined) {
+        inputLimiteMax.value = String(Math.max(0, Number(d.limiteMaximoJogadores) || 0));
+      }
       if (inputEspec && typeof d.especificacao === 'string') inputEspec.value = d.especificacao;
       if (selectBrand && d.brandingSelecionado) {
         const existeOpcao = Array.from(selectBrand.options).some((opt) => opt.value === d.brandingSelecionado);
@@ -253,7 +255,10 @@ document.addEventListener('DOMContentLoaded', () => {
       if (!dados.titulo) return;
 
       await db.collection('config_jogo').doc('atual').set(dados, { merge: true });
-      alert('Especificação, limites de jogadores e briefing salvos!');
+      const tetoPorLado = dados.limiteMaximoJogadores > 0
+        ? `${Math.floor(dados.limiteMaximoJogadores / 2)} por facção (${dados.limiteMaximoJogadores} total)`
+        : 'expansão contínua';
+      alert(`Configuração salva! Início: ${dados.limiteVagas} por facção | Teto: ${tetoPorLado}.`);
     });
   }
 
