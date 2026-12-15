@@ -288,3 +288,22 @@ button, .btn-map {
 .footer-signature { display: inline-block; margin-top: 4px; color: var(--army-accent); font-weight: 700; text-decoration: none; font-size: 0.82rem; }
 .footer-links { display: flex; gap: 16px; }
 .footer-links a { color: var(--text-muted); text-decoration: none; }
+.video-banner-frame {
+  cursor: pointer;
+}
+
+.video-replay-badge {
+  position: absolute;
+  bottom: 12px;
+  right: 12px;
+  z-index: 3;
+  background: rgba(11, 13, 14, 0.84);
+  border: 1px solid var(--army-primary);
+  color: var(--army-accent);
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.8px;
+  padding: 6px 10px;
+  border-radius: 6px;
+  pointer-events: none;
+}
