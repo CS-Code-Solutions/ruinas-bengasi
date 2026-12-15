@@ -3,52 +3,205 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <script src="js/anti-flicker.js?v=2"></script>
-  <title>Política de Privacidade e LGPD | Ruínas Bengasi Airsoft</title>
+  <script src="js/anti-flicker.js?v=9"></script>
+  <title>Política de Privacidade &amp; LGPD | Ruínas Bengasi Airsoft</title>
+
+  <meta name="description" content="Política de Privacidade e conformidade com a Lei Geral de Proteção de Dados (LGPD) do campo Ruínas Bengasi Airsoft.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Ruínas Bengasi Airsoft">
+  <meta property="og:title" content="Política de Privacidade &amp; LGPD — Ruínas Bengasi Airsoft">
+  <meta property="og:description" content="Saiba como tratamos os dados da lista de jogo e portaria no Ruínas Bengasi Airsoft.">
+  <meta property="og:url" content="https://seudominio.com.br/privacidade.html">
+  <meta property="og:image" content="https://seudominio.com.br/images/banner-share.jpg">
+  <meta property="og:image:secure_url" content="https://seudominio.com.br/images/banner-share.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Black+Ops+One&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=2">
+  <link rel="stylesheet" href="css/style.css?v=9">
 </head>
 <body>
-  <header class="topbar">
-    <div class="container topbar-inner">
-      <div class="brand">
-        <img src="images/logo-bengasi.png" alt="Patch Ruínas Bengasi" class="brand-logo">
-        <div>
-          <span class="brand-tag">TRANSPARÊNCIA & DADOS</span>
-          <h1>RUÍNAS BENGASI</h1>
-        </div>
+  <!-- Banner MP4 no topo com o logo no canto (sem texto sobreposto) -->
+  <section class="hero-video-stage" aria-label="Banner em vídeo do campo">
+    <div id="videoBannerFrame" class="video-banner-frame hero-video-frame" title="Clique para reproduzir novamente">
+      <div id="videoSkeleton" class="img-skeleton">CARREGANDO BANNER TÁTICO...</div>
+      <video
+        id="bannerVideoMp4"
+        class="video-banner-media"
+        autoplay
+        muted
+        playsinline
+        preload="auto"
+        poster="images/banner-share.jpg"
+      >
+        <source src="videos/banner-bengasi.mp4" type="video/mp4">
+      </video>
+
+      <!-- Logo PNG limpo no canto superior esquerdo (sem círculo e sem texto) -->
+      <a href="index.html" class="hero-logo-corner" aria-label="Ruínas Bengasi">
+        <img src="images/logob.png" alt="Logo Ruínas Bengasi" class="brand-logo">
+      </a>
+
+      <div id="videoReplayBadge" class="video-replay-badge hidden">
+        CLIQUE PARA REPRODUZIR NOVAMENTE
       </div>
-      <nav class="nav-links">
-        <a href="index.html">Voltar à Lista</a>
-        <a href="galeria.html">Álbuns</a>
+      <div id="videoPlaceholderFallback" class="video-fallback-overlay">
+        <span class="badge-live">BANNER MP4 PRONTO PARA VÍDEO</span>
+        <p>Coloque seu vídeo em <code>videos/banner-bengasi.mp4</code> para exibir aqui.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Menu logo abaixo do vídeo -->
+  <header class="topbar sub-menu-bar">
+    <div class="container topbar-inner">
+      <nav class="nav-links nav-below-video" aria-label="Menu principal">
+        <a href="index.html">Alistamento</a>
+        <a href="galeria.html">Álbuns &amp; Fotos</a>
+        <a href="admin.html" class="btn-adm-nav">Comando ADM</a>
       </nav>
     </div>
   </header>
 
-  <main class="container" style="margin-top:24px;">
-    <article id="lgpd" class="briefing-card">
-      <h2>Política de Privacidade e Conformidade LGPD</h2>
-      <p style="margin-top:10px; color:#d1d5db;">
-        O <strong>Ruínas Bengasi Airsoft</strong> respeita a sua privacidade e atua em conformidade com a Lei Geral de Proteção de Dados (Lei nº 13.709/2018 — LGPD).
-      </p>
+  <main class="container">
+    <section class="briefing-card">
+      <div class="briefing-header">
+        <div>
+          <span class="badge-live">CONFORMIDADE LEGAL</span>
+          <h2>Política de Privacidade</h2>
+        </div>
+      </div>
 
-      <h3 style="margin-top:18px; color:var(--army-accent);">1. Dados Coletados</h3>
-      <p style="color:#d1d5db;">
-        Coletamos apenas o nome/QRA informado para composição das facções (PMC Mercenário x Exército Militar) e controle de portaria/briefing, além de dados opcionais de contato e descrição de serviço quando enviados por apoiadores e lojistas.
-      </p>
+      <div class="info-box" style="margin-bottom:14px;">
+        <strong>1. Dados Coletados na Lista de Jogo</strong>
+        <p style="color:#d1d5db; margin-top:6px;">
+          Coletamos exclusivamente o <strong>Nome / QRA e Equipe</strong>, a <strong>facção escolhida</strong> (PMC / Mercenário ou Exército Militar) e o status de confirmação de pagamento na lista do jogo. No caso de lojistas e apoiadores, são exibidos apenas os dados informados para divulgação do serviço no campo.
+        </p>
+      </div>
 
-      <h3 style="margin-top:18px; color:var(--army-accent);">2. Finalidade do Tratamento</h3>
-      <p style="color:#d1d5db;">
-        Os dados são utilizados exclusivamente para organizar as partidas, confirmar inscrições/pagamentos e divulgar serviços presentes no campo durante o evento. Não vendemos ou compartilhamos listas de jogadores para fins comerciais externos não relacionados ao jogo.
-      </p>
+      <div class="info-box" style="margin-bottom:14px;">
+        <strong>2. Finalidade do Tratamento</strong>
+        <p style="color:#d1d5db; margin-top:6px;">
+          As informações são utilizadas unicamente para organizar o balanceamento das equipes, o controle de vagas e a conferência de presença/portaria no campo Ruínas Bengasi Airsoft (379 R. Aurélio Pôrto).
+        </p>
+      </div>
 
-      <h3 style="margin-top:18px; color:var(--army-accent);">3. Direitos do Titular e Exclusão</h3>
-      <p style="color:#d1d5db;">
-        Você pode solicitar a correção ou exclusão do seu nome ou publicação a qualquer momento diretamente com a administração do campo no WhatsApp oficial ou presencialmente no briefing.
-      </p>
-    </article>
+      <div class="info-box" style="margin-bottom:14px;">
+        <strong>3. Retenção e Limpeza das Listas</strong>
+        <p style="color:#d1d5db; margin-top:6px;">
+          A lista ativa de cada operação é zerada ou arquivada pela administração ao iniciar um novo ciclo de jogo.
+        </p>
+      </div>
+
+      <div id="lgpd" class="info-box">
+        <strong>4. Direitos do Titular (LGPD — Lei nº 13.709/2018)</strong>
+        <p style="color:#d1d5db; margin-top:6px;">
+          Você pode solicitar a correção ou remoção do seu nome/QRA da lista de jogo diretamente com a administração do campo antes ou durante a operação.
+        </p>
+      </div>
+    </section>
   </main>
 
-  <script src="js/utils.js?v=2"></script>
+  <!-- Banner Consentimento LGPD -->
+  <div id="lgpdBanner" class="lgpd-banner hidden">
+    <p>Usamos seu Nome/QRA apenas para a lista de jogo e portaria conforme a <a href="privacidade.html">LGPD e Política de Privacidade</a>.</p>
+    <button type="button" id="btnAceitarLgpd" class="btn-primary">Concordo</button>
+  </div>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div>
+        <p>Ruínas Bengasi Airsoft — 379 R. Aurélio Pôrto</p>
+        <a
+          href="https://www.instagram.com/cs_code_solutions?exln=Ym1mNDMzYTYxa3d6"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="footer-signature"
+        >
+          Powered by CS Code Solutions
+        </a>
+      </div>
+      <div class="footer-links">
+        <a href="index.html">Alistamento</a>
+        <a href="galeria.html">Álbuns &amp; Fotos</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="js/firebase-config.js?v=9"></script>
+  <script src="js/utils.js?v=9"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      if (typeof verificarConsentimentoLGPD === 'function') {
+        verificarConsentimentoLGPD();
+      }
+      if (typeof ativarProtecaoAntiCopia === 'function') {
+        ativarProtecaoAntiCopia();
+      }
+
+      const videoFrame = document.getElementById('videoBannerFrame') || document.querySelector('.video-banner-frame');
+      const videoEl = document.getElementById('bannerVideoMp4');
+      const videoSkeleton = document.getElementById('videoSkeleton');
+      const videoReplayBadge = document.getElementById('videoReplayBadge');
+
+      if (videoEl && videoFrame) {
+        videoEl.loop = false;
+
+        const marcarVideoPronto = () => {
+          videoFrame.classList.add('has-video');
+          if (videoSkeleton) videoSkeleton.remove();
+        };
+
+        const marcarVideoIndisponivel = () => {
+          videoFrame.classList.remove('has-video');
+          if (videoReplayBadge) videoReplayBadge.classList.add('hidden');
+          if (videoSkeleton) videoSkeleton.remove();
+        };
+
+        const travarNoUltimoFrame = () => {
+          try {
+            if (Number.isFinite(videoEl.duration) && videoEl.duration > 0) {
+              const ultimoPonto = Math.max(0, videoEl.duration - 0.04);
+              if (Math.abs(videoEl.currentTime - ultimoPonto) > 0.05) {
+                videoEl.currentTime = ultimoPonto;
+              }
+            }
+            videoEl.pause();
+          } catch (_) {}
+
+          if (videoReplayBadge) {
+            videoReplayBadge.classList.remove('hidden');
+          }
+        };
+
+        videoEl.addEventListener('loadeddata', marcarVideoPronto);
+        videoEl.addEventListener('canplay', marcarVideoPronto);
+        videoEl.addEventListener('error', marcarVideoIndisponivel);
+        videoEl.addEventListener('ended', travarNoUltimoFrame);
+
+        if (videoEl.readyState >= 2) {
+          marcarVideoPronto();
+        }
+
+        if (!videoFrame.dataset.replayBound) {
+          videoFrame.dataset.replayBound = 'true';
+          videoFrame.addEventListener('click', async () => {
+            if (!videoFrame.classList.contains('has-video')) return;
+            if (videoReplayBadge) videoReplayBadge.classList.add('hidden');
+            try {
+              videoEl.currentTime = 0;
+              await videoEl.play();
+            } catch (_) {}
+          });
+        }
+      }
+    });
+  </script>
 </body>
 </html>
