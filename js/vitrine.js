@@ -406,6 +406,13 @@ document.addEventListener('DOMContentLoaded', () => {
     return formatarDataExibicao(dataItem) === dataJogoAtual;
   }
 
+  function chaveUnicaCard(d) {
+    const nome = String(d.nomeLoja || d.nome || '').trim().toLowerCase();
+    const desc = String(d.servico || d.descricao || '').trim().toLowerCase();
+    const wpp = normalizarTelefoneWhatsapp(d.whatsapp);
+    return `${nome}|${desc}|${wpp}`;
+  }
+
   function renderizarCardsApoiadoresELojistas() {
     const grid = document.getElementById('gridApoiadores');
     if (!grid) return;
@@ -436,17 +443,25 @@ document.addEventListener('DOMContentLoaded', () => {
       return true;
     });
 
-    const combinados = [
-      ...aceitosConfirmados,
-      ...lojistasConfirmados
+    const ordenados = [
+      ...lojistasConfirmados,
+      ...aceitosConfirmados
     ].sort((a, b) => timestampParaMs(b.criadoEm) - timestampParaMs(a.criadoEm));
 
-    if (!combinados.length) {
+    const vistos = new Set();
+    const unicos = ordenados.filter((item) => {
+      const chave = chaveUnicaCard(item);
+      if (vistos.has(chave)) return false;
+      vistos.add(chave);
+      return true;
+    });
+
+    if (!unicos.length) {
       grid.innerHTML = '<p style="color:#9ca3af">Nenhum apoiador ou lojista confirmado para este jogo ainda.</p>';
       return;
     }
 
-    grid.innerHTML = combinados.map((d) => {
+    grid.innerHTML = unicos.map((d) => {
       const nome = d.nomeLoja || d.nome || 'Lojista Confirmado';
       const descricao = d.servico || d.descricao || 'Parceiro e lojista confirmado no campo.';
       const imagem = d.imagemBase64 || 'images/banner-share.jpg';
