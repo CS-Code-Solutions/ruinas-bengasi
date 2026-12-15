@@ -1,5 +1,8 @@
 document.addEventListener('DOMContentLoaded', () => {
   verificarConsentimentoLGPD();
+  if (typeof ativarProtecaoAntiCopia === 'function') {
+    ativarProtecaoAntiCopia();
+  }
 
   const cfg = window.BENGASI_CONFIG || {};
   const VAGAS_PMC = cfg.vagasPmc || 26;
@@ -10,12 +13,15 @@ document.addEventListener('DOMContentLoaded', () => {
   let totalPmcAtual = 0;
   let totalExercitoAtual = 0;
 
-  // 0. Controle do Banner em Vídeo MP4 (sem imagem/vídeo fantasma ou travamento)
-  const videoFrame = document.querySelector('.video-banner-frame');
+  // 0. Controle do Banner em Vídeo MP4 (trava no último frame até atualizar ou clicar)
+  const videoFrame = document.getElementById('videoBannerFrame') || document.querySelector('.video-banner-frame');
   const videoEl = document.getElementById('bannerVideoMp4');
   const videoSkeleton = document.getElementById('videoSkeleton');
+  const videoReplayBadge = document.getElementById('videoReplayBadge');
 
   if (videoEl && videoFrame) {
+    videoEl.loop = false;
+
     const marcarVideoPronto = () => {
       videoFrame.classList.add('has-video');
       if (videoSkeleton) videoSkeleton.remove();
@@ -23,15 +29,45 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const marcarVideoIndisponivel = () => {
       videoFrame.classList.remove('has-video');
+      if (videoReplayBadge) videoReplayBadge.classList.add('hidden');
       if (videoSkeleton) videoSkeleton.remove();
+    };
+
+    const travarNoUltimoFrame = () => {
+      try {
+        if (Number.isFinite(videoEl.duration) && videoEl.duration > 0) {
+          const ultimoPonto = Math.max(0, videoEl.duration - 0.04);
+          if (Math.abs(videoEl.currentTime - ultimoPonto) > 0.05) {
+            videoEl.currentTime = ultimoPonto;
+          }
+        }
+        videoEl.pause();
+      } catch (_) {}
+
+      if (videoReplayBadge) {
+        videoReplayBadge.classList.remove('hidden');
+      }
     };
 
     videoEl.addEventListener('loadeddata', marcarVideoPronto);
     videoEl.addEventListener('canplay', marcarVideoPronto);
     videoEl.addEventListener('error', marcarVideoIndisponivel);
+    videoEl.addEventListener('ended', travarNoUltimoFrame);
 
     if (videoEl.readyState >= 2) {
       marcarVideoPronto();
+    }
+
+    if (!videoFrame.dataset.replayBound) {
+      videoFrame.dataset.replayBound = 'true';
+      videoFrame.addEventListener('click', async () => {
+        if (!videoFrame.classList.contains('has-video')) return;
+        if (videoReplayBadge) videoReplayBadge.classList.add('hidden');
+        try {
+          videoEl.currentTime = 0;
+          await videoEl.play();
+        } catch (_) {}
+      });
     }
   }
 
