@@ -12,6 +12,16 @@ document.addEventListener('DOMContentLoaded', () => {
 
   let totalPmcAtual = 0;
   let totalExercitoAtual = 0;
+  let brandingsCache = [];
+  let configAtualCache = {
+    titulo: 'Sábado 12/12/26 (Manhã)',
+    dataJogo: '',
+    horaPortao: '07h30',
+    horaBriefing: '08h15',
+    horaGame: '08h30 às 12h00',
+    especificacao: '',
+    brandingSelecionado: 'PMC Mercenário vs Exército Militar'
+  };
 
   // 0. Controle do Banner em Vídeo MP4 (trava no último frame até atualizar ou clicar)
   const videoFrame = document.getElementById('videoBannerFrame') || document.querySelector('.video-banner-frame');
@@ -108,8 +118,10 @@ document.addEventListener('DOMContentLoaded', () => {
     btnCompartilharWpp.dataset.bound = 'true';
     btnCompartilharWpp.addEventListener('click', () => {
       const urlBase = window.location.href.split('#')[0].split('?')[0];
+      const tituloAtual = document.getElementById('jogoTitulo')?.textContent || 'Lista Aberta';
       const texto = encodeURIComponent(
         `*LISTA ABERTA — RUÍNAS BENGASI AIRSOFT*\n` +
+        `${tituloAtual}\n` +
         `PMC Mercenário x Exército Militar\n` +
         `Garanta sua vaga na lista em tempo real:\n${urlBase}`
       );
@@ -214,7 +226,110 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // 6. Apoiadores e Lojistas (Aprovados em Tempo Real + Anti-Imagem Fantasma)
+  // 6. Briefing Selecionado e Especificação do Jogo em Tempo Real
+  function atualizarExibicaoBriefing() {
+    const tituloBriefingEl = document.getElementById('briefingSelecionadoTitulo');
+    const badgeDataEl = document.getElementById('briefingDataBadge');
+    const descExtraEl = document.getElementById('briefingDescricaoExtra');
+    const midiaBoxEl = document.getElementById('briefingMidiaBox');
+    const especConteudoEl = document.getElementById('especificacaoJogoConteudo');
+
+    const nomeBriefing = configAtualCache.brandingSelecionado || 'PMC Mercenário vs Exército Militar';
+    const briefingObj = brandingsCache.find((b) => b.nome === nomeBriefing);
+
+    if (tituloBriefingEl) {
+      tituloBriefingEl.textContent = nomeBriefing;
+    }
+
+    if (badgeDataEl) {
+      badgeDataEl.textContent = configAtualCache.dataJogo || 'ATIVA';
+    }
+
+    if (descExtraEl) {
+      descExtraEl.textContent = briefingObj && briefingObj.descricao ? briefingObj.descricao : '';
+    }
+
+    if (midiaBoxEl) {
+      if (briefingObj && briefingObj.imagemBase64) {
+        midiaBoxEl.classList.remove('hidden');
+        midiaBoxEl.innerHTML = typeof renderizarImagemSegura === 'function'
+          ? renderizarImagemSegura(briefingObj.imagemBase64, briefingObj.nome, 'briefing-img')
+          : `<img src="${escaparHTML(briefingObj.imagemBase64)}" alt="${escaparHTML(briefingObj.nome)}" class="img-fade is-loaded">`;
+      } else {
+        midiaBoxEl.classList.add('hidden');
+        midiaBoxEl.innerHTML = '';
+      }
+    }
+
+    if (especConteudoEl) {
+      especConteudoEl.textContent = configAtualCache.especificacao
+        ? configAtualCache.especificacao
+        : 'Aguardando especificação detalhada do comando para este jogo.';
+    }
+  }
+
+  db.collection('config_jogo').doc('atual').onSnapshot((doc) => {
+    if (!doc.exists) return;
+    const d = doc.data();
+    configAtualCache = { ...configAtualCache, ...d };
+
+    const elTitulo = document.getElementById('jogoTitulo');
+    const elPortao = document.getElementById('horaPortao');
+    const elBriefing = document.getElementById('horaBriefing');
+    const elGame = document.getElementById('horaGame');
+
+    if (elTitulo && d.titulo) elTitulo.textContent = d.titulo;
+    if (elPortao && d.horaPortao) elPortao.textContent = d.horaPortao;
+    if (elBriefing && d.horaBriefing) elBriefing.textContent = d.horaBriefing;
+    if (elGame && d.horaGame) elGame.textContent = d.horaGame;
+
+    atualizarExibicaoBriefing();
+  });
+
+  db.collection('brandings_jogo').orderBy('criadoEm', 'desc').onSnapshot((snap) => {
+    brandingsCache = snap.docs.map((doc) => ({ id: doc.id, ...doc.data() }));
+    atualizarExibicaoBriefing();
+  });
+
+  // 7. Benefícios do Jogo em Tempo Real (Imagem ou Vídeo)
+  db.collection('beneficios_jogo')
+    .orderBy('criadoEm', 'desc')
+    .onSnapshot(
+      (snap) => {
+        const grid = document.getElementById('gridBeneficios');
+        if (!grid) return;
+
+        if (snap.empty) {
+          grid.innerHTML = '<p style="color:#9ca3af">Nenhum benefício cadastrado para este jogo ainda.</p>';
+          return;
+        }
+
+        grid.innerHTML = snap.docs.map((doc) => {
+          const b = doc.data();
+          const srcVideo = b.tipoMidia === 'VIDEO_URL' ? b.midiaUrl : b.midiaBase64;
+          const midiaHtml = (b.tipoMidia === 'VIDEO_URL' || b.tipoMidia === 'VIDEO_ARQUIVO') && srcVideo
+            ? `<div class="img-frame"><video src="${escaparHTML(srcVideo)}" controls muted playsinline preload="metadata" style="width:100%; height:100%; object-fit:cover;"></video></div>`
+            : (typeof renderizarImagemSegura === 'function'
+              ? renderizarImagemSegura(b.midiaBase64, b.titulo || 'Benefício', 'beneficio-img')
+              : `<div class="img-frame"><img src="${escaparHTML(b.midiaBase64)}" alt="${escaparHTML(b.titulo)}" class="img-fade is-loaded"></div>`);
+
+          return `
+            <article class="supporter-card">
+              ${midiaHtml}
+              <div class="supporter-body">
+                <h4>${escaparHTML(b.titulo)}</h4>
+                <p>${escaparHTML(b.descricao)}</p>
+              </div>
+            </article>
+          `;
+        }).join('');
+      },
+      (err) => {
+        console.error('Erro ao carregar benefícios:', err);
+      }
+    );
+
+  // 8. Apoiadores e Lojistas (Aprovados em Tempo Real + Anti-Imagem Fantasma)
   db.collection('apoiadores')
     .where('aprovado', '==', true)
     .orderBy('criadoEm', 'desc')
@@ -259,7 +374,7 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     );
 
-  // 7. Modais de Lojista Cadastrado vs Solicitação
+  // 9. Modais de Lojista Cadastrado vs Solicitação
   const modal = document.getElementById('modalApoiador');
   const campoCodigo = document.getElementById('campoCodigoLojista');
   const tipoInput = document.getElementById('tipoEnvioApoiador');
