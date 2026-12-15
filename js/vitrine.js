@@ -1,10 +1,11 @@
 document.addEventListener('DOMContentLoaded', () => {
   verificarConsentimentoLGPD();
 
-  const VAGAS_PMC = 26;
-  const VAGAS_EXERCITO = 25;
-  const CHAVE_PIX = '67.244.853/0001-40';
-  const WHATSAPP_ADM = '5551999999999'; // Substituir pelo número real do Leandro Fortuna
+  const cfg = window.BENGASI_CONFIG || {};
+  const VAGAS_PMC = cfg.vagasPmc || 26;
+  const VAGAS_EXERCITO = cfg.vagasExercito || 25;
+  const CHAVE_PIX = cfg.chavePix || '67.244.853/0001-40';
+  const WHATSAPP_ADM = cfg.whatsappAdm || '555185435481';
 
   let totalPmcAtual = 0;
   let totalExercitoAtual = 0;
