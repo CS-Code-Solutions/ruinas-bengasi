@@ -41,3 +41,23 @@ service cloud.firestore {
     }
   }
 }
+    match /config_jogo/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /brandings_jogo/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /beneficios_jogo/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /historico_jogos/{docId} {
+      allow read: if isAdmin();
+      allow create, update, delete: if isAdmin();
+    }
+
