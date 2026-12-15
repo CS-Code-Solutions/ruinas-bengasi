@@ -3,16 +3,19 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <script src="js/anti-flicker.js?v=2"></script>
+  <script src="js/anti-flicker.js?v=6"></script>
   <title>Comando ADM | Ruínas Bengasi Airsoft</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Black+Ops+One&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=2">
+  <link rel="stylesheet" href="css/style.css?v=6">
+  <link rel="stylesheet" href="css/admin.css?v=6">
 </head>
-<body>
-  <header class="topbar">
+<body class="admin-page-body">
+  <!-- Cabeçalho apenas quando o painel autenticado estiver aberto -->
+  <header id="topbarAdmAutenticado" class="topbar hidden">
     <div class="container topbar-inner">
       <div class="brand">
-        <img src="images/logo-bengasi.png" alt="Patch Ruínas Bengasi" class="brand-logo">
+        <img src="images/logob.png" alt="Logo Ruínas Bengasi" class="brand-logo">
         <div>
           <span class="brand-tag">CONTROLE OPERACIONAL</span>
           <h1>COMANDO ADM</h1>
@@ -21,35 +24,54 @@
       <nav class="nav-links">
         <a href="index.html">Ver Vitrine</a>
         <a href="galeria.html">Ver Álbuns</a>
-        <button type="button" id="btnLogoutAdm" class="btn-outline hidden">Sair</button>
+        <button type="button" id="btnLogoutAdm" class="btn-outline">Sair</button>
       </nav>
     </div>
   </header>
 
-  <main class="container" style="margin-top:24px;">
-    <!-- Tela de Login ADM -->
-    <section id="loginBox" class="modal-content" style="margin:40px auto;">
-      <h2 style="margin-bottom:12px;">Acesso Restrito — Administrador</h2>
-      <form id="formLoginAdm">
-        <div class="form-group">
-          <label>E-mail do ADM</label>
-          <input type="email" id="emailAdm" required placeholder="adm@ruinasbengasi.com">
+  <main class="container">
+    <!-- Tela de Login Isolada com Fundo e Caixa com Efeito de Borda -->
+    <section id="loginBox" class="login-stage">
+      <div class="login-card-glow">
+        <div class="login-card-inner">
+          <div class="login-logo-wrap">
+            <img
+              src="images/logob.png"
+              alt="Logo Ruínas Bengasi"
+              class="login-logo"
+              onerror="this.style.display='none';"
+            >
+          </div>
+          <span class="brand-tag">ACESSO RESTRITO • RUÍNAS BENGASI</span>
+          <h2 class="login-title">COMANDO ADM</h2>
+
+          <form id="formLoginAdm" class="login-form">
+            <div class="form-group">
+              <label for="emailAdm">E-mail do Administrador</label>
+              <input type="email" id="emailAdm" required placeholder="adm@ruinasbengasi.com" autocomplete="username">
+            </div>
+            <div class="form-group">
+              <label for="senhaAdm">Senha</label>
+              <input type="password" id="senhaAdm" required placeholder="••••••••" autocomplete="current-password">
+            </div>
+            <p id="loginFeedbackErro" class="login-error hidden"></p>
+            <button type="submit" id="btnEntrarAdm" class="btn-primary w-full">Entrar no Comando</button>
+          </form>
+
+          <div class="login-footer-links">
+            <a href="index.html">← Voltar para a Vitrine</a>
+          </div>
         </div>
-        <div class="form-group">
-          <label>Senha</label>
-          <input type="password" id="senhaAdm" required placeholder="••••••••">
-        </div>
-        <button type="submit" class="btn-primary w-full">Entrar no Comando</button>
-      </form>
+      </div>
     </section>
 
-    <!-- Painel Autenticado -->
+    <!-- Painel Autenticado do Administrador -->
     <div id="painelAdm" class="hidden">
       <!-- 1. Controle de Pagamentos -->
       <section class="briefing-card">
         <div class="briefing-header">
           <div>
-            <span class="badge-live">FINANCEIRO & LISTA</span>
+            <span class="badge-live">FINANCEIRO &amp; LISTA</span>
             <h2>Confirmar Pagamentos (💰)</h2>
           </div>
           <button type="button" id="btnLimparLista" class="btn-outline" style="border-color:#ef4444; color:#ef4444;">
@@ -83,7 +105,7 @@
             </select>
           </div>
           <div class="form-group" style="margin-top:12px;">
-            <label>Selecionar Fotos (várias permitidas — compactadas para Base64)</label>
+            <label for="fotosAlbumInput">Selecionar Fotos (várias permitidas — compactadas para Base64)</label>
             <input type="file" id="fotosAlbumInput" accept="image/*" multiple required>
           </div>
           <small id="statusCompactacao" style="color:#fbbf24; display:block; margin-bottom:10px;"></small>
@@ -93,11 +115,32 @@
     </div>
   </main>
 
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div>
+        <p>Ruínas Bengasi Airsoft — 379 R. Aurélio Pôrto</p>
+        <a
+          href="https://www.instagram.com/cs_code_solutions?exln=Ym1mNDMzYTYxa3d6"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="footer-signature"
+        >
+          Powered by CS Code Solutions
+        </a>
+      </div>
+      <div class="footer-links">
+        <a href="index.html">Alistamento</a>
+        <a href="galeria.html">Álbuns &amp; Fotos</a>
+        <a href="privacidade.html">Política de Privacidade</a>
+      </div>
+    </div>
+  </footer>
+
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-  <script src="js/firebase-config.js?v=2"></script>
-  <script src="js/utils.js?v=2"></script>
-  <script src="js/admin.js?v=2"></script>
+  <script src="js/firebase-config.js?v=6"></script>
+  <script src="js/utils.js?v=6"></script>
+  <script src="js/admin.js?v=6"></script>
 </body>
 </html>
