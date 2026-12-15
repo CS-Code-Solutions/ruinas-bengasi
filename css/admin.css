@@ -1,27 +1,45 @@
-/* Estilos exclusivos do Comando ADM (admin.html) */
+/* Estilos exclusivos do Painel Comando ADM */
 
-.admin-page-body {
-  background: radial-gradient(circle at top, #171b1e 0%, #0d0f10 62%);
+body.admin-page-body {
+  background:
+    radial-gradient(circle at top, rgba(197, 155, 89, 0.08), transparent 45%),
+    #0a0c0e;
 }
 
-/* Cabeçalho autenticado do Comando ADM */
 .adm-topbar {
-  position: sticky;
-  top: 0;
-  z-index: 95;
-  background: rgba(13, 15, 16, 0.94);
-  backdrop-filter: blur(10px);
-  border-bottom: 1px solid var(--border-color);
+  background: rgba(12, 15, 18, 0.96);
+  border-bottom: 1px solid rgba(197, 155, 89, 0.25);
 }
 
 .adm-topbar-inner {
-  min-height: 76px;
+  min-height: 68px;
+  gap: 12px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.brand-tag {
+  display: block;
+  font-size: 0.7rem;
+  color: var(--accent-gold);
+  letter-spacing: 0.08em;
+}
+
+.brand h1 {
+  font-size: 1.25rem;
+  line-height: 1.1;
+  color: #f9fafb;
 }
 
 .adm-header-actions {
   display: flex;
   align-items: center;
   gap: 10px;
+  margin-left: auto;
 }
 
 /* Botão Hambúrguer */
@@ -29,64 +47,59 @@
   width: 44px;
   height: 44px;
   border-radius: 10px;
-  border: 1px solid var(--border-color);
-  background: #14181b;
-  color: var(--text-primary);
+  border: 1px solid rgba(197, 155, 89, 0.45);
+  background: rgba(197, 155, 89, 0.08);
+  color: var(--accent-gold);
   display: inline-flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 5px;
   cursor: pointer;
-  transition: border-color 0.2s ease, background-color 0.2s ease, transform 0.15s ease;
+  transition: background-color 0.2s ease, transform 0.15s ease;
 }
 
 .adm-burger-btn:hover {
-  border-color: var(--accent-gold);
-  background: #1b2024;
-}
-
-.adm-burger-btn:active {
-  transform: scale(0.96);
+  background: rgba(197, 155, 89, 0.18);
+  transform: translateY(-1px);
 }
 
 .adm-burger-btn span {
-  width: 18px;
+  width: 20px;
   height: 2px;
-  border-radius: 999px;
+  border-radius: 2px;
   background: currentColor;
   display: block;
 }
 
-/* Botão Power / Sair */
+/* Botão Power Circular Vermelho */
 .adm-power-btn {
   width: 44px;
   height: 44px;
-  border-radius: 10px;
-  border: 1px solid rgba(239, 68, 68, 0.45);
-  background: rgba(239, 68, 68, 0.1);
+  border-radius: 50%;
+  border: 1.5px solid rgba(239, 68, 68, 0.65);
+  background: rgba(127, 29, 29, 0.22);
   color: #f87171;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.15s ease;
+  transition: background-color 0.2s ease, color 0.2s ease, transform 0.15s ease, box-shadow 0.2s ease;
+  box-shadow: 0 0 14px rgba(239, 68, 68, 0.16);
 }
 
 .adm-power-btn:hover {
-  background: rgba(239, 68, 68, 0.22);
+  background: #dc2626;
   border-color: #ef4444;
-  color: #fecaca;
+  color: #ffffff;
+  transform: translateY(-1px);
+  box-shadow: 0 0 18px rgba(239, 68, 68, 0.35);
 }
 
-.adm-power-btn:active {
-  transform: scale(0.96);
-}
-
-/* Menu Drawer do ADM */
+/* Gaveta do Menu Hambúrguer em carreira única vertical */
 .adm-drawer {
   border-top: 1px solid var(--border-color);
-  background: #111417;
+  background: #101417;
   padding: 14px 0 18px;
 }
 
@@ -98,32 +111,37 @@
 
 .adm-drawer-group {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
+  flex-direction: column;
+  align-items: stretch;
   gap: 8px;
 }
 
 .adm-drawer-label {
-  font-size: 0.74rem;
+  font-size: 0.72rem;
   font-weight: 800;
   text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: var(--text-muted);
-  margin-right: 4px;
+  letter-spacing: 0.06em;
+  color: var(--text-secondary);
 }
 
 .adm-drawer-link,
 .adm-drawer-item {
-  min-height: 36px;
-  padding: 7px 12px;
+  width: 100%;
+  min-height: 40px;
+  padding: 9px 14px;
   border-radius: 8px;
   border: 1px solid var(--border-color);
-  background: #181c20;
+  background: #161b1f;
   color: var(--text-primary);
-  font-size: 0.84rem;
-  font-weight: 600;
+  font-family: 'Inter', sans-serif;
+  font-size: 0.86rem;
+  font-weight: 700;
   cursor: pointer;
-  transition: all 0.2s ease;
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-start;
+  text-align: left;
+  transition: all 0.18s ease;
 }
 
 .adm-drawer-link:hover,
@@ -136,12 +154,11 @@
   background: var(--accent-gold);
   border-color: var(--accent-gold);
   color: #111315;
-  font-weight: 700;
 }
 
 /* Tela de Login Isolada e Centralizada */
 .login-stage {
-  min-height: calc(100vh - 90px);
+  min-height: calc(100vh - 140px);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -151,103 +168,81 @@
 .login-card-glow {
   width: 100%;
   max-width: 430px;
-  padding: 1px;
-  border-radius: 16px;
-  background: linear-gradient(145deg, rgba(197, 155, 89, 0.55), rgba(45, 53, 59, 0.65) 48%, rgba(197, 155, 89, 0.25));
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+  padding: 2px;
+  border-radius: 18px;
+  background: linear-gradient(
+    145deg,
+    rgba(197, 155, 89, 0.65),
+    rgba(197, 155, 89, 0.14) 45%,
+    rgba(197, 155, 89, 0.5)
+  );
+  box-shadow:
+    0 20px 50px rgba(0, 0, 0, 0.75),
+    0 0 28px rgba(197, 155, 89, 0.14);
 }
 
 .login-card-inner {
-  background: #14181b;
-  border-radius: 15px;
-  padding: 32px 26px;
+  background: linear-gradient(180deg, #161a1e 0%, #101316 100%);
+  border-radius: 16px;
+  padding: 28px 24px;
   text-align: center;
 }
 
 .login-logo-wrap {
-  width: 84px;
-  height: 84px;
-  margin: 0 auto 14px;
-  border-radius: 50%;
-  padding: 6px;
-  background: #0d0f10;
-  border: 1px solid rgba(197, 155, 89, 0.45);
   display: flex;
-  align-items: center;
   justify-content: center;
+  margin-bottom: 14px;
 }
 
 .login-logo {
-  width: 100%;
-  height: 100%;
+  width: 92px;
+  height: 92px;
   object-fit: contain;
+  border-radius: 0;
+  background: transparent;
+  border: none;
+  padding: 0;
+  box-shadow: none;
 }
 
 .login-title {
-  font-size: 1.85rem;
+  font-size: 1.6rem;
+  color: #f9fafb;
   margin-top: 4px;
-  margin-bottom: 20px;
-  letter-spacing: 0.05em;
+  margin-bottom: 18px;
 }
 
 .login-form {
   text-align: left;
 }
 
-.login-form .form-group {
-  margin-bottom: 14px;
-}
-
-.login-form input {
-  width: 100%;
-  min-height: 44px;
-  padding: 10px 13px;
-  border-radius: 8px;
-  border: 1px solid var(--border-color);
-  background: #0c0e10;
-  color: var(--text-primary);
-  font-size: 0.95rem;
-}
-
-.login-form input:focus {
-  outline: none;
-  border-color: var(--accent-gold);
-}
-
 .login-error {
-  margin-bottom: 12px;
-  padding: 10px 12px;
+  color: #f87171;
+  background: rgba(127, 29, 29, 0.25);
+  border: 1px solid rgba(248, 113, 113, 0.4);
   border-radius: 8px;
-  background: rgba(239, 68, 68, 0.14);
-  border: 1px solid rgba(239, 68, 68, 0.45);
-  color: #fca5a5;
-  font-size: 0.84rem;
-}
-
-.w-full {
-  width: 100%;
+  padding: 8px 12px;
+  font-size: 0.82rem;
+  margin-bottom: 12px;
 }
 
 .login-footer-links {
   margin-top: 18px;
   padding-top: 14px;
   border-top: 1px solid rgba(255, 255, 255, 0.08);
-  font-size: 0.86rem;
 }
 
 .login-footer-links a {
-  color: var(--text-secondary);
+  font-size: 0.86rem;
+  color: var(--accent-gold);
+  font-weight: 600;
 }
 
 .login-footer-links a:hover {
-  color: var(--accent-gold);
+  text-decoration: underline;
 }
 
-/* Seções e blocos do painel */
-.adm-section {
-  margin-top: 22px;
-}
-
+/* Ajustes internos do Painel ADM */
 .adm-grid-3 {
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
@@ -256,7 +251,7 @@
   display: flex;
   gap: 10px;
   flex-wrap: wrap;
-  margin-top: 14px;
+  margin-top: 12px;
 }
 
 .adm-subblock {
@@ -274,7 +269,6 @@
   margin-bottom: 12px;
 }
 
-/* Ações nos cards de Apoiadores / Lojistas no ADM */
 .adm-card-actions {
   display: flex;
   flex-direction: column;
@@ -286,43 +280,63 @@
   width: 100%;
   min-height: 38px;
   padding: 8px 12px;
-  font-size: 0.85rem;
+  font-size: 0.84rem;
 }
 
 .adm-card-row-split {
-  display: flex;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
   gap: 8px;
-  align-items: stretch;
 }
 
-.supporter-body .adm-wpp-btn {
-  flex: 1 1 auto;
-  width: auto;
+.adm-wpp-btn,
+.adm-delete-btn {
+  width: 100%;
   min-height: 38px;
-  padding: 8px 12px;
-  border-radius: 6px;
-  font-size: 0.84rem;
-  font-weight: 700;
-  gap: 6px;
+  padding: 8px 10px;
+  font-size: 0.82rem;
+  line-height: 1.2;
   white-space: nowrap;
 }
 
 .adm-delete-btn {
-  flex: 0 0 auto;
-  min-height: 38px;
-  padding: 8px 12px;
-  font-size: 0.84rem;
   border-color: #ef4444;
-  color: #ef4444;
-  white-space: nowrap;
+  color: #f87171;
 }
 
-@media (max-width: 780px) {
+.adm-delete-btn:hover {
+  background: #ef4444;
+  color: #ffffff;
+}
+
+.footer-links {
+  display: flex;
+  gap: 14px;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin-top: 6px;
+}
+
+.footer-links a {
+  color: var(--accent-gold);
+  font-size: 0.84rem;
+  font-weight: 600;
+}
+
+.footer-links a:hover {
+  text-decoration: underline;
+}
+
+@media (max-width: 768px) {
   .adm-grid-3 {
     grid-template-columns: 1fr;
   }
 
+  .brand h1 {
+    font-size: 1.05rem;
+  }
+
   .login-card-inner {
-    padding: 26px 20px;
+    padding: 24px 18px;
   }
 }
