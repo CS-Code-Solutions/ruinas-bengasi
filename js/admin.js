@@ -23,6 +23,35 @@ document.addEventListener('DOMContentLoaded', () => {
     brandingSelecionado: 'PMC Mercenário vs Exército Militar'
   };
 
+  // Alterna formulários de cadastro via botão
+  document.querySelectorAll('button[data-target-form]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const formId = btn.dataset.targetForm;
+      const formEl = formId ? document.getElementById(formId) : null;
+      if (!formEl) return;
+
+      const vaiAbrir = formEl.classList.contains('hidden');
+      formEl.classList.toggle('hidden', !vaiAbrir);
+
+      if (btn.id === 'btnToggleFormBriefing') {
+        btn.textContent = vaiAbrir ? 'Fechar Cadastro de Briefing' : '+ Cadastrar Novo Briefing';
+      } else if (btn.id === 'btnToggleFormBeneficio') {
+        btn.textContent = vaiAbrir ? 'Fechar Cadastro de Benefício' : '+ Cadastrar Benefício';
+      } else if (btn.id === 'btnToggleFormLojista') {
+        btn.textContent = vaiAbrir ? 'Fechar Código Lojista' : '+ Cadastrar Código Lojista';
+      } else if (btn.id === 'btnToggleFormAlbum') {
+        btn.textContent = vaiAbrir ? 'Fechar Novo Álbum' : '+ Criar Novo Álbum';
+      }
+    });
+  });
+
+  function ocultarFormularioAposSalvar(formId, btnId, textoFechado) {
+    const formEl = document.getElementById(formId);
+    const btnEl = document.getElementById(btnId);
+    if (formEl) formEl.classList.add('hidden');
+    if (btnEl && textoFechado) btnEl.textContent = textoFechado;
+  }
+
   function mostrarErroLogin(msg) {
     if (!loginFeedback) return;
     loginFeedback.textContent = msg;
@@ -246,6 +275,7 @@ document.addEventListener('DOMContentLoaded', () => {
       });
 
       e.target.reset();
+      ocultarFormularioAposSalvar('formNovoBranding', 'btnToggleFormBriefing', '+ Cadastrar Novo Briefing');
       alert('Briefing cadastrado!');
     });
   }
@@ -428,6 +458,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         formBeneficio.reset();
         atualizarCamposMidiaBeneficio();
+        ocultarFormularioAposSalvar('formBeneficio', 'btnToggleFormBeneficio', '+ Cadastrar Benefício');
         alert('Benefício publicado!');
       } catch (err) {
         alert('Erro ao salvar benefício: ' + err.message);
@@ -484,6 +515,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const codigo = (document.getElementById('codigoNovoLojista')?.value || '').trim();
       await db.collection('lojistas_autorizados').add({ nome, codigo, ativo: true });
       e.target.reset();
+      ocultarFormularioAposSalvar('formNovoCodigoLojista', 'btnToggleFormLojista', '+ Cadastrar Código Lojista');
       alert('Código de lojista salvo!');
     });
   }
@@ -555,6 +587,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         e.target.reset();
         if (statusEl) statusEl.textContent = 'Álbum publicado com sucesso!';
+        ocultarFormularioAposSalvar('formCriarAlbum', 'btnToggleFormAlbum', '+ Criar Novo Álbum');
       } catch (err) {
         alert('Erro ao publicar álbum: ' + err.message);
       } finally {
