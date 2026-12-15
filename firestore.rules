@@ -65,25 +65,33 @@ service cloud.firestore {
       allow create, update, delete: if isAdmin();
     }
 
-    // Álbuns de fotos (Jogos, Operadores, Eventos)
+    // Álbuns de fotos (Jogos, Operadores, Eventos) — criar, editar e excluir pelo ADM
     match /albuns/{docId} {
       allow read: if true;
-      allow create, update, delete: if isAdmin()
+      allow create: if isAdmin()
         && request.resource.data.nome is string
         && request.resource.data.nome.size() > 0
         && request.resource.data.nome.size() <= 120
         && request.resource.data.categoria is string
         && request.resource.data.fotosBase64 is list
         && request.resource.data.fotosBase64.size() <= 30;
+      allow update: if isAdmin()
+        && request.resource.data.nome is string
+        && request.resource.data.nome.size() > 0
+        && request.resource.data.nome.size() <= 120
+        && request.resource.data.categoria is string
+        && request.resource.data.fotosBase64 is list
+        && request.resource.data.fotosBase64.size() <= 30;
+      allow delete: if isAdmin();
     }
 
-    // Configuração do jogo ativo (dia específico, horários, especificação e branding)
+    // Configuração do jogo ativo (dia específico, horários, especificação e briefing)
     match /config_jogo/{docId} {
       allow read: if true;
       allow create, update, delete: if isAdmin();
     }
 
-    // Brandings cadastrados para os jogos
+    // Briefings cadastrados para os jogos
     match /brandings_jogo/{docId} {
       allow read: if true;
       allow create, update, delete: if isAdmin();
