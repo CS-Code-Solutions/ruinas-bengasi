@@ -7,6 +7,8 @@ document.addEventListener('DOMContentLoaded', () => {
   const loginBox = document.getElementById('loginBox');
   const painelAdm = document.getElementById('painelAdm');
   const btnLogout = document.getElementById('btnLogoutAdm');
+  const btnToggleMenu = document.getElementById('btnToggleMenuAdm');
+  const menuHamburguer = document.getElementById('menuHamburguerAdm');
   const loginFeedback = document.getElementById('loginFeedbackErro');
   const btnEntrar = document.getElementById('btnEntrarAdm');
 
@@ -22,6 +24,41 @@ document.addEventListener('DOMContentLoaded', () => {
     especificacao: '',
     brandingSelecionado: 'PMC Mercenário vs Exército Militar'
   };
+
+  // Menu Hambúrguer do Comando ADM
+  function fecharMenuHamburguer() {
+    menuHamburguer?.classList.add('hidden');
+    btnToggleMenu?.setAttribute('aria-expanded', 'false');
+  }
+
+  btnToggleMenu?.addEventListener('click', () => {
+    if (!menuHamburguer) return;
+    const vaiAbrir = menuHamburguer.classList.contains('hidden');
+    menuHamburguer.classList.toggle('hidden', !vaiAbrir);
+    btnToggleMenu.setAttribute('aria-expanded', String(vaiAbrir));
+  });
+
+  document.querySelectorAll('button[data-adm-sec]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const alvo = btn.dataset.admSec || 'all';
+      const secoes = document.querySelectorAll('#painelAdm .adm-section');
+
+      document.querySelectorAll('button[data-adm-sec]').forEach((b) => {
+        b.classList.toggle('is-active', b === btn);
+      });
+
+      secoes.forEach((sec) => {
+        const mostrar = alvo === 'all' || sec.id === alvo;
+        sec.classList.toggle('hidden', !mostrar);
+      });
+
+      fecharMenuHamburguer();
+
+      if (alvo !== 'all') {
+        document.getElementById(alvo)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    });
+  });
 
   // Alterna formulários de cadastro via botão
   document.querySelectorAll('button[data-target-form]').forEach((btn) => {
@@ -68,6 +105,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!user) {
       localStorage.removeItem('bengasi_perfil_ui');
       window.AntiFlicker?.revelar({ ehAdmin: false });
+      fecharMenuHamburguer();
       topbarAdm?.classList.add('hidden');
       loginBox?.classList.remove('hidden');
       painelAdm?.classList.add('hidden');
@@ -98,6 +136,7 @@ document.addEventListener('DOMContentLoaded', () => {
       }
 
       limparErroLogin();
+      fecharMenuHamburguer();
       topbarAdm?.classList.remove('hidden');
       loginBox?.classList.add('hidden');
       painelAdm?.classList.remove('hidden');
@@ -141,6 +180,7 @@ document.addEventListener('DOMContentLoaded', () => {
   if (btnLogout && !btnLogout.dataset.bound) {
     btnLogout.dataset.bound = 'true';
     btnLogout.addEventListener('click', async () => {
+      fecharMenuHamburguer();
       localStorage.removeItem('bengasi_perfil_ui');
       await auth.signOut();
     });
