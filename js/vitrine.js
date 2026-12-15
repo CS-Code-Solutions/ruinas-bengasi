@@ -23,11 +23,10 @@ document.addEventListener('DOMContentLoaded', () => {
     brandingSelecionado: 'PMC Mercenário vs Exército Militar'
   };
 
-  // 0. Controle do Banner em Vídeo MP4 (trava no último frame até atualizar ou clicar)
+  // 0. Controle do Banner em Vídeo MP4 (trava no último frame até atualizar ou clicar, sem botão sobreposto)
   const videoFrame = document.getElementById('videoBannerFrame') || document.querySelector('.video-banner-frame');
   const videoEl = document.getElementById('bannerVideoMp4');
   const videoSkeleton = document.getElementById('videoSkeleton');
-  const videoReplayBadge = document.getElementById('videoReplayBadge');
 
   if (videoEl && videoFrame) {
     videoEl.loop = false;
@@ -39,7 +38,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const marcarVideoIndisponivel = () => {
       videoFrame.classList.remove('has-video');
-      if (videoReplayBadge) videoReplayBadge.classList.add('hidden');
       if (videoSkeleton) videoSkeleton.remove();
     };
 
@@ -53,10 +51,6 @@ document.addEventListener('DOMContentLoaded', () => {
         }
         videoEl.pause();
       } catch (_) {}
-
-      if (videoReplayBadge) {
-        videoReplayBadge.classList.remove('hidden');
-      }
     };
 
     videoEl.addEventListener('loadeddata', marcarVideoPronto);
@@ -72,7 +66,6 @@ document.addEventListener('DOMContentLoaded', () => {
       videoFrame.dataset.replayBound = 'true';
       videoFrame.addEventListener('click', async () => {
         if (!videoFrame.classList.contains('has-video')) return;
-        if (videoReplayBadge) videoReplayBadge.classList.add('hidden');
         try {
           videoEl.currentTime = 0;
           await videoEl.play();
