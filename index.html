@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <script src="js/anti-flicker.js?v=11"></script>
+  <script src="js/anti-flicker.js?v=13"></script>
   <title>Ruínas Bengasi Airsoft | Lista de Jogo e Operações</title>
 
   <meta name="description" content="Alistamento oficial Ruínas Bengasi Airsoft. Escolha sua facção (PMC Mercenário x Exército Militar), confira horários e garanta sua vaga.">
@@ -21,12 +21,12 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Black+Ops+One&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=11">
+  <link rel="stylesheet" href="css/style.css?v=13">
 </head>
 <body>
-  <!-- Banner MP4 no topo com o logo no canto (sem texto sobreposto) -->
+  <!-- Banner MP4 no topo com o logo no canto (sem texto ou botão sobreposto) -->
   <section class="hero-video-stage" aria-label="Banner em vídeo do campo">
-    <div id="videoBannerFrame" class="video-banner-frame hero-video-frame" title="Clique para reproduzir novamente">
+    <div id="videoBannerFrame" class="video-banner-frame hero-video-frame">
       <div id="videoSkeleton" class="img-skeleton">CARREGANDO BANNER TÁTICO...</div>
       <video
         id="bannerVideoMp4"
@@ -45,9 +45,6 @@
         <img src="images/logob.png" alt="Logo Ruínas Bengasi" class="brand-logo">
       </a>
 
-      <div id="videoReplayBadge" class="video-replay-badge hidden">
-        CLIQUE PARA REPRODUZIR NOVAMENTE
-      </div>
       <div id="videoPlaceholderFallback" class="video-fallback-overlay">
         <span class="badge-live">BANNER MP4 PRONTO PARA VÍDEO</span>
         <p>Coloque seu vídeo em <code>videos/banner-bengasi.mp4</code> para exibir aqui.</p>
@@ -257,8 +254,8 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-  <script src="js/firebase-config.js?v=11"></script>
-  <script src="js/utils.js?v=11"></script>
-  <script src="js/vitrine.js?v=11"></script>
+  <script src="js/firebase-config.js?v=13"></script>
+  <script src="js/utils.js?v=13"></script>
+  <script src="js/vitrine.js?v=13"></script>
 </body>
 </html>
