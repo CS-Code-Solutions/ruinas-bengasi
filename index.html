@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-public-page>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script src="js/anti-flicker.js?v=1"></script>
+  <title>Ruínas Bengasi Airsoft | Lista de Jogo e Operações</title>
+
+  <!-- Preview Profissional WhatsApp / Open Graph (Usar banner-share.jpg 1200x630 fundo sólido) -->
+  <meta name="description" content="Alistamento oficial Ruínas Bengasi Airsoft. Escolha sua facção (PMC Mercenário x Exército Militar), confira horários e garanta sua vaga.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Ruínas Bengasi Airsoft">
+  <meta property="og:title" content=" alistamento Aberto — Ruínas Bengasi Airsoft">
+  <meta property="og:description" content="PMC Mercenário vs Exército Militar. Portão 07h30 | Game 08h30 às 12h00. Inscreva-se na lista em tempo real!">
+  <meta property="og:url" content="https://seudominio.com.br/">
+  <meta property="og:image" content="https://seudominio.com.br/images/banner-share.jpg">
+  <meta property="og:image:secure_url" content="https://seudominio.com.br/images/banner-share.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Black+Ops+One&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css?v=1">
+</head>
+<body>
+  <!-- Cabeçalho Tático -->
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <img src="images/logo-bengasi.png" alt="Patch Ruínas Bengasi" class="brand-logo">
+        <div>
+          <span class="brand-tag">CAMPO CQB & MATA</span>
+          <h1>RUÍNAS BENGASI</h1>
+        </div>
+      </div>
+      <nav class="nav-links">
+        <a href="index.html" class="active">Alistamento</a>
+        <a href="galeria.html">Álbuns & Fotos</a>
+        <a href="admin.html" class="btn-adm-nav">Comando ADM</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Hero / Briefing do Próximo Jogo -->
+    <section class="briefing-card">
+      <div class="briefing-header">
+        <div>
+          <span class="badge-live">● LISTA ABERTA EM TEMPO REAL</span>
+          <h2 id="jogoTitulo">Sábado 12/12/26 (Manhã)</h2>
+        </div>
+        <button id="btnCompartilharWpp" class="btn-wpp">Compartilhar no WhatsApp</button>
+      </div>
+
+      <div class="briefing-grid">
+        <div class="info-box">
+          <strong>Horários da Operação</strong>
+          <p>Portão: <span id="horaPortao">07h30</span> | Briefing: <span id="horaBriefing">08h15</span></p>
+          <p>Game: <strong id="horaGame">08h30 às 12h00</strong></p>
+        </div>
+
+        <div class="info-box pix-box">
+          <strong>Valores & Pagamento Pix</strong>
+          <p><span class="price-highlight">R$ 35,00</span> até Sexta-feira (No dia: R$ 50,00)</p>
+          <p class="pix-owner">Favorecido: <strong>LEANDRO FORTUNA</strong> (Mercado Pago)</p>
+          <div class="pix-copy-row">
+            <code id="chavePixTexto">67.244.853/0001-40</code>
+            <button type="button" id="btnCopiarPix" class="btn-copy">Copiar CNPJ Pix</button>
+          </div>
+          <a id="btnEnviarComprovante" href="#" target="_blank" rel="noopener" class="link-comprovante">
+            Enviar comprovante no PV do ADM →
+          </a>
+        </div>
+
+        <div class="info-box map-box">
+          <strong>Localização do Campo</strong>
+          <p>379 R. Aurélio Pôrto</p>
+          <a href="https://maps.app.goo.gl/DkrcT6CKiss73kH17" target="_blank" rel="noopener" class="btn-map">
+            Abrir Rota no Google Maps
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Formulário Rápido de Alistamento -->
+    <section class="alistamento-bar">
+      <h3>Entrar na Lista de Jogo</h3>
+      <form id="formAlistamento" class="alistamento-form">
+        <input type="text" id="nomeOperador" placeholder="Seu Nome / QRA e Equipe (ex: 22 Nomad)" required maxlength="40">
+        <select id="faccaoOperador" required>
+          <option value="PMC">Facção: PMC / MERCENÁRIO</option>
+          <option value="EXERCITO">Facção: EXÉRCITO MILITAR</option>
+        </select>
+        <button type="submit" class="btn-primary">Confirmar Nome na Lista</button>
+      </form>
+      <p class="lgpd-micro">Ao confirmar, você concorda com nossa <a href="privacidade.html">Política de Privacidade e LGPD</a>.</p>
+    </section>
+
+    <!-- Listas de Facções em Tempo Real (PMC vs Exército) -->
+    <section class="factions-grid">
+      <!-- Coluna PMC -->
+      <div class="faction-card pmc-theme">
+        <div class="faction-header">
+          <div>
+            <h3>PMC / MERCENÁRIO</h3>
+            <small>Força Tática Privada</small>
+          </div>
+          <span class="counter" id="countPmc">0/26</span>
+        </div>
+        <ol id="listaPmc" class="player-list"></ol>
+      </div>
+
+      <!-- Coluna Exército -->
+      <div class="faction-card army-theme">
+        <div class="faction-header">
+          <div>
+            <h3>EXÉRCITO MILITAR</h3>
+            <small>Força Regular</small>
+          </div>
+          <span class="counter" id="countExercito">0/25</span>
+        </div>
+        <ol id="listaExercito" class="player-list"></ol>
+      </div>
+    </section>
+
+    <!-- Mural de Apoiadores e Lojistas no Campo -->
+    <section class="supporters-section">
+      <div class="section-head">
+        <div>
+          <h3>Apoiadores & Lojistas Confirmados no Campo</h3>
+          <p>Equipamentos, BBs, manutenção e alimentação presentes neste jogo</p>
+        </div>
+        <div class="supporter-actions">
+          <button type="button" id="btnPostarLojista" class="btn-outline">Área do Lojista</button>
+          <button type="button" id="btnSolicitarApoio" class="btn-secondary">Solicitar Divulgação</button>
+        </div>
+      </div>
+
+      <!-- Grid de Posts Aprovados -->
+      <div id="gridApoiadores" class="supporters-grid"></div>
+    </section>
+  </main>
+
+  <!-- Modal Lojista Cadastrado / Solicitação Não Cadastrado -->
+  <div id="modalApoiador" class="modal hidden">
+    <div class="modal-content">
+      <div class="modal-top">
+        <h3 id="modalApoiadorTitulo">Aviso de Presença no Campo</h3>
+        <button type="button" id="fecharModalApoiador" class="btn-close">&times;</button>
+      </div>
+      <form id="formApoiador">
+        <input type="hidden" id="tipoEnvioApoiador" value="solicitacao">
+        <div id="campoCodigoLojista" class="form-group hidden">
+          <label>Código de Acesso do Lojista</label>
+          <input type="password" id="codigoLojista" placeholder="Digite seu código fornecido pelo ADM">
+        </div>
+        <div class="form-group">
+          <label>Nome da Loja / Apoiador</label>
+          <input type="text" id="nomeLoja" required maxlength="50" placeholder="Ex: Tactical Store RS">
+        </div>
+        <div class="form-group">
+          <label>WhatsApp para Contato</label>
+          <input type="tel" id="whatsLoja" required placeholder="(51) 99999-9999">
+        </div>
+        <div class="form-group">
+          <label>Serviço / Produtos que levará ao campo</label>
+          <textarea id="textoServico" rows="3" required maxlength="180" placeholder="Ex: Estaremos no campo com BBs 0.28g, Green Gas, recarga de HPA e lanches!"></textarea>
+        </div>
+        <div class="form-group">
+          <label>Foto / Banner do Serviço (Compactação automática)</label>
+          <input type="file" id="fotoServico" accept="image/*" required>
+        </div>
+        <button type="submit" class="btn-primary w-full">Enviar Publicação</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Banner Consentimento LGPD -->
+  <div id="lgpdBanner" class="lgpd-banner hidden">
+    <p>Utilizamos seus dados (Nome/QRA) exclusivamente para organizar a lista de jogos e controle de portaria conforme a LGPD. Leia nossa <a href="privacidade.html">Política de Privacidade</a>.</p>
+    <button type="button" id="btnAceitarLgpd" class="btn-primary">Concordo e Continuar</button>
+  </div>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <p>Ruínas Bengasi Airsoft — 379 R. Aurélio Pôrto</p>
+      <div class="footer-links">
+        <a href="privacidade.html">Política de Privacidade</a>
+        <a href="privacidade.html#lgpd">Termos LGPD</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Firebase SDKs + Módulos JS -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="js/firebase-config.js?v=1"></script>
+  <script src="js/utils.js?v=1"></script>
+  <script src="js/vitrine.js?v=1"></script>
+</body>
+</html>
