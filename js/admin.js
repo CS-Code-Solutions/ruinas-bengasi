@@ -77,7 +77,7 @@ document.addEventListener('DOMContentLoaded', () => {
       } else if (btn.id === 'btnToggleFormBeneficio') {
         btn.textContent = vaiAbrir ? 'Fechar Cadastro de Benefício' : '+ Cadastrar Benefício';
       } else if (btn.id === 'btnToggleFormLojista') {
-        btn.textContent = vaiAbrir ? 'Fechar Código Lojista' : '+ Cadastrar Código Lojista';
+        btn.textContent = vaiAbrir ? 'Fechar Cadastro de Lojista' : '+ Cadastrar Lojista / Código';
       } else if (btn.id === 'btnToggleFormAlbum') {
         btn.textContent = vaiAbrir ? 'Fechar Novo Álbum' : '+ Criar Novo Álbum';
       }
@@ -563,7 +563,7 @@ document.addEventListener('DOMContentLoaded', () => {
     await db.collection('beneficios_jogo').doc(id).delete();
   };
 
-  // 4. Gestão de Apoiadores e Códigos de Lojistas
+  // 4. Gestão de Apoiadores e Lojistas Aceitos (Card com Nome, Descrição e Imagem na Página Inicial)
   const formNovoCodigo = document.getElementById('formNovoCodigoLojista');
   if (formNovoCodigo && !formNovoCodigo.dataset.bound) {
     formNovoCodigo.dataset.bound = 'true';
@@ -571,10 +571,31 @@ document.addEventListener('DOMContentLoaded', () => {
       e.preventDefault();
       const nome = (document.getElementById('nomeNovoLojista')?.value || '').trim();
       const codigo = (document.getElementById('codigoNovoLojista')?.value || '').trim();
-      await db.collection('lojistas_autorizados').add({ nome, codigo, ativo: true });
+      const whatsapp = (document.getElementById('whatsNovoLojista')?.value || '').trim();
+      const descricao = (document.getElementById('descricaoNovoLojista')?.value || '').trim();
+      const arquivo = document.getElementById('imagemNovoLojista')?.files?.[0];
+
+      if (!nome || !codigo || !descricao || !arquivo) {
+        alert('Preencha nome, código, descrição e selecione uma imagem.');
+        return;
+      }
+
+      const imagemBase64 = await compactarImagemBase64(arquivo, 720, 0.7);
+
+      await db.collection('lojistas_autorizados').add({
+        nome,
+        codigo,
+        whatsapp,
+        descricao,
+        imagemBase64,
+        exibirNaVitrine: true,
+        ativo: true,
+        criadoEm: firebase.firestore.FieldValue.serverTimestamp()
+      });
+
       e.target.reset();
-      ocultarFormularioAposSalvar('formNovoCodigoLojista', 'btnToggleFormLojista', '+ Cadastrar Código Lojista');
-      alert('Código de lojista salvo!');
+      ocultarFormularioAposSalvar('formNovoCodigoLojista', 'btnToggleFormLojista', '+ Cadastrar Lojista / Código');
+      alert('Lojista cadastrado e card publicado na página inicial!');
     });
   }
 
@@ -585,15 +606,16 @@ document.addEventListener('DOMContentLoaded', () => {
 
       div.innerHTML = snap.docs.map((doc) => {
         const a = doc.data();
+        const imagem = a.imagemBase64 || 'images/banner-share.jpg';
         return `
           <article class="supporter-card">
-            ${renderizarImagemSegura(a.imagemBase64, a.nomeLoja)}
+            ${renderizarImagemSegura(imagem, a.nomeLoja)}
             <div class="supporter-body">
-              <span class="badge-live">${a.aprovado ? 'APROVADO' : 'AGUARDANDO APROVAÇÃO'}</span>
+              <span class="badge-live">${a.aprovado ? 'ACEITO NA VITRINE' : 'AGUARDANDO APROVAÇÃO'}</span>
               <h4>${escaparHTML(a.nomeLoja)}</h4>
               <p>${escaparHTML(a.servico)}</p>
               <div style="display:flex; gap:8px; flex-wrap:wrap;">
-                ${!a.aprovado ? `<button type="button" class="btn-primary" onclick="aprovarApoiador('${doc.id}')">Liberar</button>` : ''}
+                ${!a.aprovado ? `<button type="button" class="btn-primary" onclick="aprovarApoiador('${doc.id}')">Aceitar Lojista</button>` : ''}
                 <button type="button" class="btn-outline" style="border-color:#ef4444; color:#ef4444;" onclick="excluirApoiador('${doc.id}')">Excluir</button>
               </div>
             </div>
@@ -605,10 +627,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
   window.aprovarApoiador = async (id) => {
     await db.collection('apoiadores').doc(id).update({ aprovado: true });
+    alert('Lojista aceito! O card com nome, descrição e imagem já aparece na página inicial.');
   };
 
   window.excluirApoiador = async (id) => {
-    if (!confirm('Excluir esta postagem de apoiador?')) return;
+    if (!confirm('Excluir esta postagem de apoiador/lojista?')) return;
     await db.collection('apoiadores').doc(id).delete();
   };
 
