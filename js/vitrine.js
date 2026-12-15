@@ -18,8 +18,8 @@ document.addEventListener('DOMContentLoaded', () => {
   let totalExercitoAtual = 0;
 
   let brandingsCache = [];
-  let apoiadoresAprovadosCache = [];
-  let lojistasCardsCache = [];
+  let apoiadoresCache = [];
+  let lojistasAutorizadosCache = [];
 
   let configAtualCache = {
     titulo: 'Sábado 12/12/26 (Manhã)',
@@ -28,6 +28,9 @@ document.addEventListener('DOMContentLoaded', () => {
     horaBriefing: '08h15',
     horaGame: '08h30 às 12h00',
     especificacao: '',
+    especificacaoVideoTipo: 'NENHUM',
+    especificacaoVideoUrl: '',
+    especificacaoVideoBase64: '',
     brandingSelecionado: 'PMC Mercenário vs Exército Militar',
     limiteVagas: VAGAS_BASE_PADRAO,
     limiteMaximoJogadores: 70
@@ -261,12 +264,13 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // 6. Briefing Selecionado e Especificação do Jogo em Tempo Real
+  // 6. Briefing Selecionado, Vídeo Explicativo e Especificação do Jogo em Tempo Real
   function atualizarExibicaoBriefing() {
     const tituloBriefingEl = document.getElementById('briefingSelecionadoTitulo');
     const badgeDataEl = document.getElementById('briefingDataBadge');
     const descExtraEl = document.getElementById('briefingDescricaoExtra');
     const midiaBoxEl = document.getElementById('briefingMidiaBox');
+    const videoBoxEl = document.getElementById('especificacaoVideoBox');
     const especConteudoEl = document.getElementById('especificacaoJogoConteudo');
 
     const nomeBriefing = configAtualCache.brandingSelecionado || 'PMC Mercenário vs Exército Militar';
@@ -293,6 +297,28 @@ document.addEventListener('DOMContentLoaded', () => {
       } else {
         midiaBoxEl.classList.add('hidden');
         midiaBoxEl.innerHTML = '';
+      }
+    }
+
+    if (videoBoxEl) {
+      const tipoVid = configAtualCache.especificacaoVideoTipo || 'NENHUM';
+      const srcVideo = tipoVid === 'URL'
+        ? (configAtualCache.especificacaoVideoUrl || '').trim()
+        : (tipoVid === 'ARQUIVO' ? (configAtualCache.especificacaoVideoBase64 || '').trim() : '');
+
+      if (srcVideo) {
+        videoBoxEl.classList.remove('hidden');
+        videoBoxEl.innerHTML = `
+          <div class="info-box" style="padding:10px;">
+            <strong>Vídeo Explicativo da Especificação</strong>
+            <div style="width:100%; aspect-ratio:16/9; border-radius:8px; overflow:hidden; background:#0d0f10; margin-top:6px;">
+              <video src="${escaparHTML(srcVideo)}" controls playsinline preload="metadata" style="width:100%; height:100%; object-fit:cover;"></video>
+            </div>
+          </div>
+        `;
+      } else {
+        videoBoxEl.classList.add('hidden');
+        videoBoxEl.innerHTML = '';
       }
     }
 
@@ -325,6 +351,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     atualizarListasFaccoes();
     atualizarExibicaoBriefing();
+    renderizarCardsApoiadoresELojistas();
   });
 
   db.collection('brandings_jogo').orderBy('criadoEm', 'desc').onSnapshot((snap) => {
@@ -332,45 +359,7 @@ document.addEventListener('DOMContentLoaded', () => {
     atualizarExibicaoBriefing();
   });
 
-  // 7. Benefícios do Jogo em Tempo Real (Imagem ou Vídeo)
-  db.collection('beneficios_jogo')
-    .orderBy('criadoEm', 'desc')
-    .onSnapshot(
-      (snap) => {
-        const grid = document.getElementById('gridBeneficios');
-        if (!grid) return;
-
-        if (snap.empty) {
-          grid.innerHTML = '<p style="color:#9ca3af">Nenhum benefício cadastrado para este jogo ainda.</p>';
-          return;
-        }
-
-        grid.innerHTML = snap.docs.map((doc) => {
-          const b = doc.data();
-          const srcVideo = b.tipoMidia === 'VIDEO_URL' ? b.midiaUrl : b.midiaBase64;
-          const midiaHtml = (b.tipoMidia === 'VIDEO_URL' || b.tipoMidia === 'VIDEO_ARQUIVO') && srcVideo
-            ? `<div class="img-frame"><video src="${escaparHTML(srcVideo)}" controls muted playsinline preload="metadata" style="width:100%; height:100%; object-fit:cover;"></video></div>`
-            : (typeof renderizarImagemSegura === 'function'
-              ? renderizarImagemSegura(b.midiaBase64, b.titulo || 'Benefício', 'beneficio-img')
-              : `<div class="img-frame"><img src="${escaparHTML(b.midiaBase64)}" alt="${escaparHTML(b.titulo)}" class="img-fade is-loaded"></div>`);
-
-          return `
-            <article class="supporter-card">
-              ${midiaHtml}
-              <div class="supporter-body">
-                <h4>${escaparHTML(b.titulo)}</h4>
-                <p>${escaparHTML(b.descricao)}</p>
-              </div>
-            </article>
-          `;
-        }).join('');
-      },
-      (err) => {
-        console.error('Erro ao carregar benefícios:', err);
-      }
-    );
-
-  // 8. Apoiadores e Lojistas Aceitos pelo ADM na Página Inicial (Card: Imagem, Nome e Descrição)
+  // 7. Apoiadores e Lojistas da Semana/Jogo Atual (Apenas Aceitos pelo ADM ou Cadastrados com Código)
   function timestampParaMs(val) {
     if (!val) return 0;
     if (typeof val.toMillis === 'function') return val.toMillis();
@@ -378,13 +367,33 @@ document.addEventListener('DOMContentLoaded', () => {
     return Number(val) || 0;
   }
 
+  function pertenceAoJogoAtual(item) {
+    const dataJogoAtual = String(configAtualCache.dataJogo || configAtualCache.listaAtivaData || '').trim();
+    if (!dataJogoAtual) return true;
+    const dataItem = String(item.dataJogo || item.cicloData || '').trim();
+    // Compatibilidade com registros antigos sem dataJogo ou com data do jogo atual
+    return !dataItem || dataItem === dataJogoAtual;
+  }
+
   function renderizarCardsApoiadoresELojistas() {
     const grid = document.getElementById('gridApoiadores');
     if (!grid) return;
 
+    const aceitosDaSemana = apoiadoresCache.filter(
+      (item) => item.aprovado === true && pertenceAoJogoAtual(item)
+    );
+
+    const cadastradosPorCodigoDaSemana = lojistasAutorizadosCache.filter(
+      (item) =>
+        item.ativo === true &&
+        item.viaCodigo === true &&
+        pertenceAoJogoAtual(item) &&
+        (item.descricao || item.imagemBase64)
+    );
+
     const combinados = [
-      ...apoiadoresAprovadosCache,
-      ...lojistasCardsCache
+      ...aceitosDaSemana,
+      ...cadastradosPorCodigoDaSemana
     ].sort((a, b) => timestampParaMs(b.criadoEm) - timestampParaMs(a.criadoEm));
 
     if (!combinados.length) {
@@ -424,17 +433,16 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   db.collection('apoiadores')
-    .where('aprovado', '==', true)
     .onSnapshot(
       (snap) => {
-        apoiadoresAprovadosCache = snap.docs.map((doc) => ({
+        apoiadoresCache = snap.docs.map((doc) => ({
           id: doc.id,
           ...doc.data()
         }));
         renderizarCardsApoiadoresELojistas();
       },
       (err) => {
-        console.error('Erro ao carregar apoiadores aprovados:', err);
+        console.error('Erro ao carregar apoiadores:', err);
       }
     );
 
@@ -442,9 +450,10 @@ document.addEventListener('DOMContentLoaded', () => {
     .where('ativo', '==', true)
     .onSnapshot(
       (snap) => {
-        lojistasCardsCache = snap.docs
-          .map((doc) => ({ id: doc.id, ...doc.data() }))
-          .filter((item) => item.exibirNaVitrine !== false && (item.descricao || item.imagemBase64));
+        lojistasAutorizadosCache = snap.docs.map((doc) => ({
+          id: doc.id,
+          ...doc.data()
+        }));
         renderizarCardsApoiadoresELojistas();
       },
       (err) => {
@@ -452,7 +461,7 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     );
 
-  // 9. Modais de Lojista Cadastrado vs Solicitação
+  // 8. Modais de Lojista Cadastrado vs Solicitação
   const modal = document.getElementById('modalApoiador');
   const campoCodigo = document.getElementById('campoCodigoLojista');
   const tipoInput = document.getElementById('tipoEnvioApoiador');
@@ -465,7 +474,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (tipoInput) tipoInput.value = 'lojista';
       if (campoCodigo) campoCodigo.classList.remove('hidden');
       const titulo = document.getElementById('modalApoiadorTitulo');
-      if (titulo) titulo.textContent = 'Postagem Rápida — Lojista Cadastrado';
+      if (titulo) titulo.textContent = 'Cadastro / Postagem — Lojista com Código';
       if (modal) modal.classList.remove('hidden');
     });
   }
@@ -518,7 +527,8 @@ document.addEventListener('DOMContentLoaded', () => {
       if (btnSubmit) btnSubmit.disabled = true;
 
       try {
-        let aprovadoAutomatico = false;
+        const dataJogoAtual = String(configAtualCache.dataJogo || configAtualCache.listaAtivaData || '').trim();
+        const imagemBase64 = await compactarImagemBase64(arquivo, 720, 0.7);
 
         if (tipo === 'lojista') {
           if (!codigo) {
@@ -536,27 +546,40 @@ document.addEventListener('DOMContentLoaded', () => {
             alert('Código de lojista inválido. Use o botão "Solicitar Divulgação" para aprovação do ADM.');
             return;
           }
-          aprovadoAutomatico = true;
-        }
 
-        const imagemBase64 = await compactarImagemBase64(arquivo, 720, 0.7);
+          const lojistaDoc = lojistaSnap.docs[0];
+          await lojistaDoc.ref.set({
+            nome: nomeLoja,
+            whatsapp,
+            descricao: servico,
+            imagemBase64,
+            viaCodigo: true,
+            exibirNaVitrine: true,
+            ativo: true,
+            dataJogo: dataJogoAtual,
+            atualizadoEm: firebase.firestore.FieldValue.serverTimestamp()
+          }, { merge: true });
+
+          formApoiador.reset();
+          if (modal) modal.classList.add('hidden');
+          alert('Cadastro confirmado com código e publicado para o jogo atual!');
+          return;
+        }
 
         await db.collection('apoiadores').add({
           nomeLoja,
           whatsapp,
           servico,
           imagemBase64,
-          aprovado: aprovadoAutomatico,
+          aprovado: false,
+          viaCodigo: false,
+          dataJogo: dataJogoAtual,
           criadoEm: firebase.firestore.FieldValue.serverTimestamp()
         });
 
         formApoiador.reset();
         if (modal) modal.classList.add('hidden');
-        alert(
-          aprovadoAutomatico
-            ? 'Aviso publicado na vitrine com sucesso!'
-            : 'Solicitação enviada! Aguarde a liberação do ADM.'
-        );
+        alert('Solicitação enviada! Ela aparecerá na vitrine após aceita pelo ADM para o jogo da semana.');
       } catch (err) {
         alert('Erro ao enviar publicação: ' + err.message);
       } finally {
