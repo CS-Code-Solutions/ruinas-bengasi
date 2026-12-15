@@ -794,6 +794,16 @@ input:focus, select:focus, textarea:focus {
 }
 
 @media (max-width: 768px) {
+  body:not(.admin-page-body) {
+    background-color: var(--bg-dark);
+    background-image:
+      linear-gradient(rgba(13, 15, 16, 0.78), rgba(13, 15, 16, 0.86)),
+      url('../images/fundom.jpg');
+    background-size: cover;
+    background-position: center top;
+    background-repeat: no-repeat;
+    background-attachment: scroll;
+  }
   .container {
     padding: 0 12px;
   }
