@@ -1,10 +1,25 @@
 document.addEventListener('DOMContentLoaded', () => {
+  if (typeof ativarProtecaoAntiCopia === 'function') {
+    ativarProtecaoAntiCopia();
+  }
+
   const topbarAdm = document.getElementById('topbarAdmAutenticado');
   const loginBox = document.getElementById('loginBox');
   const painelAdm = document.getElementById('painelAdm');
   const btnLogout = document.getElementById('btnLogoutAdm');
   const loginFeedback = document.getElementById('loginFeedbackErro');
   const btnEntrar = document.getElementById('btnEntrarAdm');
+
+  let jogadoresCacheAtual = [];
+  let configJogoAtual = {
+    dataJogo: '2026-12-12',
+    titulo: 'Sábado 12/12/26 (Manhã)',
+    horaPortao: '07h30',
+    horaBriefing: '08h15',
+    horaGame: '08h30 às 12h00',
+    especificacao: '',
+    brandingSelecionado: 'PMC Mercenário vs Exército Militar'
+  };
 
   function mostrarErroLogin(msg) {
     if (!loginFeedback) return;
@@ -29,8 +44,13 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     try {
-      const adminDoc = await db.collection('admins').doc(user.uid).get();
-      const ehAdmin = adminDoc.exists && adminDoc.data()?.ativo === true;
+      const byUidSnap = await db.collection('admins').doc(user.uid).get();
+      let ehAdmin = byUidSnap.exists && byUidSnap.data()?.ativo === true;
+
+      if (!ehAdmin && user.email) {
+        const byEmailSnap = await db.collection('admins').doc(user.email.toLowerCase()).get();
+        ehAdmin = byEmailSnap.exists && byEmailSnap.data()?.ativo === true;
+      }
 
       localStorage.setItem('bengasi_perfil_ui', JSON.stringify({
         uid: user.uid,
@@ -51,8 +71,12 @@ document.addEventListener('DOMContentLoaded', () => {
       loginBox?.classList.add('hidden');
       painelAdm?.classList.remove('hidden');
 
+      carregarConfigJogoAtual();
+      iniciarBrandings();
       iniciarGestaoJogadores();
+      iniciarBeneficiosAdmin();
       iniciarGestaoApoiadores();
+      iniciarHistoricoJogos();
     } catch (err) {
       console.error('Erro ao verificar permissão de ADM:', err);
       mostrarErroLogin('Erro ao consultar permissão no Firestore: ' + err.message);
@@ -75,7 +99,6 @@ document.addEventListener('DOMContentLoaded', () => {
       try {
         await auth.signInWithEmailAndPassword(email, senha);
       } catch (err) {
-        console.error('Falha no login Firebase Auth:', err);
         mostrarErroLogin('E-mail ou senha inválidos (' + (err.code || err.message) + ').');
       } finally {
         if (btnEntrar) btnEntrar.disabled = false;
@@ -91,10 +114,204 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // 1. Gestão de Pagamentos
+  // 1. Configuração do Jogo por Dia Específico, Especificação e Branding
+  function carregarConfigJogoAtual() {
+    db.collection('config_jogo').doc('atual').onSnapshot((doc) => {
+      if (!doc.exists) return;
+      const d = doc.data();
+      configJogoAtual = { ...configJogoAtual, ...d };
+
+      const inputData = document.getElementById('dataEspecificaJogo');
+      const inputTitulo = document.getElementById('tituloListaJogo');
+      const inputPortao = document.getElementById('horaPortaoInput');
+      const inputBriefing = document.getElementById('horaBriefingInput');
+      const inputGame = document.getElementById('horaGameInput');
+      const inputEspec = document.getElementById('especificacaoJogoInput');
+      const selectBrand = document.getElementById('selectBrandingJogo');
+
+      if (inputData && d.dataJogo) inputData.value = d.dataJogo;
+      if (inputTitulo && d.titulo) inputTitulo.value = d.titulo;
+      if (inputPortao && d.horaPortao) inputPortao.value = d.horaPortao;
+      if (inputBriefing && d.horaBriefing) inputBriefing.value = d.horaBriefing;
+      if (inputGame && d.horaGame) inputGame.value = d.horaGame;
+      if (inputEspec && typeof d.especificacao === 'string') inputEspec.value = d.especificacao;
+      if (selectBrand && d.brandingSelecionado) {
+        const existeOpcao = Array.from(selectBrand.options).some((opt) => opt.value === d.brandingSelecionado);
+        if (!existeOpcao) {
+          const opt = document.createElement('option');
+          opt.value = d.brandingSelecionado;
+          opt.textContent = d.brandingSelecionado;
+          selectBrand.appendChild(opt);
+        }
+        selectBrand.value = d.brandingSelecionado;
+      }
+    });
+  }
+
+  function obterDadosFormularioJogo() {
+    return {
+      dataJogo: (document.getElementById('dataEspecificaJogo')?.value || '').trim(),
+      titulo: (document.getElementById('tituloListaJogo')?.value || '').trim(),
+      horaPortao: (document.getElementById('horaPortaoInput')?.value || '07h30').trim(),
+      horaBriefing: (document.getElementById('horaBriefingInput')?.value || '08h15').trim(),
+      horaGame: (document.getElementById('horaGameInput')?.value || '08h30 às 12h00').trim(),
+      especificacao: (document.getElementById('especificacaoJogoInput')?.value || '').trim(),
+      brandingSelecionado: document.getElementById('selectBrandingJogo')?.value || 'PMC Mercenário vs Exército Militar',
+      atualizadoEm: firebase.firestore.FieldValue.serverTimestamp()
+    };
+  }
+
+  const formConfigJogoDia = document.getElementById('formConfigJogoDia');
+  if (formConfigJogoDia && !formConfigJogoDia.dataset.bound) {
+    formConfigJogoDia.dataset.bound = 'true';
+    formConfigJogoDia.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const dados = obterDadosFormularioJogo();
+      if (!dados.titulo) return;
+
+      await db.collection('config_jogo').doc('atual').set(dados, { merge: true });
+      alert('Especificação do jogo e branding salvos!');
+    });
+  }
+
+  const btnArquivarENovaLista = document.getElementById('btnArquivarENovaLista');
+  if (btnArquivarENovaLista && !btnArquivarENovaLista.dataset.bound) {
+    btnArquivarENovaLista.dataset.bound = 'true';
+    btnArquivarENovaLista.addEventListener('click', async () => {
+      const novaConfig = obterDadosFormularioJogo();
+      if (!novaConfig.dataJogo || !novaConfig.titulo) {
+        alert('Informe a Data do Jogo e o Título/Turno da nova lista.');
+        return;
+      }
+
+      if (!confirm(`Arquivar a lista atual no histórico e iniciar a lista de "${novaConfig.titulo}" (${novaConfig.dataJogo})?`)) {
+        return;
+      }
+
+      try {
+        await db.collection('historico_jogos').add({
+          dataJogo: configJogoAtual.dataJogo || '',
+          titulo: configJogoAtual.titulo || 'Jogo Anterior',
+          horaPortao: configJogoAtual.horaPortao || '07h30',
+          horaBriefing: configJogoAtual.horaBriefing || '08h15',
+          horaGame: configJogoAtual.horaGame || '08h30 às 12h00',
+          especificacao: configJogoAtual.especificacao || '',
+          brandingSelecionado: configJogoAtual.brandingSelecionado || '',
+          totalInscritos: jogadoresCacheAtual.length,
+          jogadores: jogadoresCacheAtual.map((j) => ({
+            nome: j.nome,
+            faccao: j.faccao,
+            pago: Boolean(j.pago)
+          })),
+          arquivadoEm: firebase.firestore.FieldValue.serverTimestamp()
+        });
+
+        const snap = await db.collection('inscricoes_jogo').get();
+        const batch = db.batch();
+        snap.docs.forEach((doc) => batch.delete(doc.ref));
+        await batch.commit();
+
+        await db.collection('config_jogo').doc('atual').set({
+          ...novaConfig,
+          listaAtivaData: novaConfig.dataJogo
+        }, { merge: true });
+
+        alert('Lista anterior salva no Histórico de Jogos e nova lista aberta!');
+      } catch (err) {
+        alert('Erro ao arquivar/criar nova lista: ' + err.message);
+      }
+    });
+  }
+
+  // Cadastro e Listagem de Brandings
+  const formNovoBranding = document.getElementById('formNovoBranding');
+  if (formNovoBranding && !formNovoBranding.dataset.bound) {
+    formNovoBranding.dataset.bound = 'true';
+    formNovoBranding.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const nome = (document.getElementById('nomeNovoBranding')?.value || '').trim();
+      const descricao = (document.getElementById('descricaoNovoBranding')?.value || '').trim();
+      const arquivo = document.getElementById('imagemNovoBranding')?.files?.[0];
+      if (!nome || !arquivo) return;
+
+      const imagemBase64 = await compactarImagemBase64(arquivo, 800, 0.72);
+      await db.collection('brandings_jogo').add({
+        nome,
+        descricao,
+        imagemBase64,
+        criadoEm: firebase.firestore.FieldValue.serverTimestamp()
+      });
+
+      e.target.reset();
+      alert('Branding cadastrado!');
+    });
+  }
+
+  function iniciarBrandings() {
+    db.collection('brandings_jogo').orderBy('criadoEm', 'desc').onSnapshot((snap) => {
+      const selectBrand = document.getElementById('selectBrandingJogo');
+      const grid = document.getElementById('listaBrandingsCadastrados');
+      const valorAtualSelect = selectBrand?.value || configJogoAtual.brandingSelecionado;
+
+      if (selectBrand) {
+        const opcoesPadrao = ['PMC Mercenário vs Exército Militar'];
+        const nomesCadastrados = snap.docs.map((d) => d.data().nome).filter(Boolean);
+        const todasOpcoes = Array.from(new Set([...opcoesPadrao, ...nomesCadastrados]));
+
+        selectBrand.innerHTML = todasOpcoes
+          .map((nome) => `<option value="${escaparHTML(nome)}">${escaparHTML(nome)}</option>`)
+          .join('');
+
+        if (valorAtualSelect && todasOpcoes.includes(valorAtualSelect)) {
+          selectBrand.value = valorAtualSelect;
+        }
+      }
+
+      if (!grid) return;
+      if (snap.empty) {
+        grid.innerHTML = '<p style="color:#9ca3af;">Nenhum branding extra cadastrado ainda.</p>';
+        return;
+      }
+
+      grid.innerHTML = snap.docs.map((doc) => {
+        const b = doc.data();
+        return `
+          <article class="supporter-card">
+            ${renderizarImagemSegura(b.imagemBase64, b.nome)}
+            <div class="supporter-body">
+              <h4>${escaparHTML(b.nome)}</h4>
+              <p>${escaparHTML(b.descricao || '')}</p>
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button type="button" class="btn-primary" onclick="selecionarBrandingAtivo('${escaparHTML(b.nome)}')">Usar neste Jogo</button>
+                <button type="button" class="btn-outline" style="border-color:#ef4444; color:#ef4444;" onclick="excluirBranding('${doc.id}')">Excluir</button>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    });
+  }
+
+  window.selecionarBrandingAtivo = async (nomeBranding) => {
+    const selectBrand = document.getElementById('selectBrandingJogo');
+    if (selectBrand) selectBrand.value = nomeBranding;
+    await db.collection('config_jogo').doc('atual').set({
+      brandingSelecionado: nomeBranding,
+      atualizadoEm: firebase.firestore.FieldValue.serverTimestamp()
+    }, { merge: true });
+    alert(`Branding "${nomeBranding}" selecionado para o jogo!`);
+  };
+
+  window.excluirBranding = async (id) => {
+    if (!confirm('Excluir este branding?')) return;
+    await db.collection('brandings_jogo').doc(id).delete();
+  };
+
+  // 2. Gestão de Pagamentos
   function iniciarGestaoJogadores() {
     db.collection('inscricoes_jogo').orderBy('criadoEm', 'asc').onSnapshot((snap) => {
       const div = document.getElementById('listaGestaoJogadores');
+      jogadoresCacheAtual = snap.docs.map((doc) => ({ id: doc.id, ...doc.data() }));
       if (!div) return;
 
       if (snap.empty) {
@@ -134,19 +351,127 @@ document.addEventListener('DOMContentLoaded', () => {
     await db.collection('inscricoes_jogo').doc(id).delete();
   };
 
-  const btnLimparLista = document.getElementById('btnLimparLista');
-  if (btnLimparLista && !btnLimparLista.dataset.bound) {
-    btnLimparLista.dataset.bound = 'true';
-    btnLimparLista.addEventListener('click', async () => {
-      if (!confirm('Tem certeza que deseja zerar toda a lista para um novo jogo?')) return;
-      const snap = await db.collection('inscricoes_jogo').get();
-      const batch = db.batch();
-      snap.docs.forEach((doc) => batch.delete(doc.ref));
-      await batch.commit();
+  // 3. Cadastro de Benefícios com Imagem ou Vídeo
+  const tipoMidiaSelect = document.getElementById('tipoMidiaBeneficio');
+  const blocoImgBen = document.getElementById('blocoUploadImagemBeneficio');
+  const blocoUrlVidBen = document.getElementById('blocoUrlVideoBeneficio');
+  const blocoArqVidBen = document.getElementById('blocoArquivoVideoBeneficio');
+
+  function atualizarCamposMidiaBeneficio() {
+    const tipo = tipoMidiaSelect?.value || 'IMAGEM';
+    blocoImgBen?.classList.toggle('hidden', tipo !== 'IMAGEM');
+    blocoUrlVidBen?.classList.toggle('hidden', tipo !== 'VIDEO_URL');
+    blocoArqVidBen?.classList.toggle('hidden', tipo !== 'VIDEO_ARQUIVO');
+  }
+
+  tipoMidiaSelect?.addEventListener('change', atualizarCamposMidiaBeneficio);
+  atualizarCamposMidiaBeneficio();
+
+  const formBeneficio = document.getElementById('formBeneficio');
+  if (formBeneficio && !formBeneficio.dataset.bound) {
+    formBeneficio.dataset.bound = 'true';
+    formBeneficio.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const titulo = (document.getElementById('tituloBeneficio')?.value || '').trim();
+      const tipoMidia = tipoMidiaSelect?.value || 'IMAGEM';
+      const descricao = (document.getElementById('descricaoBeneficio')?.value || '').trim();
+      const btn = document.getElementById('btnSalvarBeneficio');
+      if (!titulo || !descricao) return;
+
+      if (btn) btn.disabled = true;
+      try {
+        let midiaUrl = '';
+        let midiaBase64 = '';
+
+        if (tipoMidia === 'IMAGEM') {
+          const imgFile = document.getElementById('arquivoImagemBeneficio')?.files?.[0];
+          if (!imgFile) {
+            alert('Selecione uma imagem para o benefício.');
+            return;
+          }
+          midiaBase64 = await compactarImagemBase64(imgFile, 800, 0.72);
+        } else if (tipoMidia === 'VIDEO_URL') {
+          midiaUrl = (document.getElementById('urlVideoBeneficio')?.value || '').trim();
+          if (!midiaUrl) {
+            alert('Informe o link ou caminho do vídeo.');
+            return;
+          }
+        } else if (tipoMidia === 'VIDEO_ARQUIVO') {
+          const vidFile = document.getElementById('arquivoVideoBeneficio')?.files?.[0];
+          if (!vidFile) {
+            alert('Selecione um arquivo de vídeo.');
+            return;
+          }
+          if (vidFile.size > 700 * 1024) {
+            alert('Para salvar direto no Firestore sem estourar o limite de 1 MB, use um vídeo curto de até 700 KB ou escolha "Link / Caminho de Vídeo MP4" (ex: videos/beneficio.mp4).');
+            return;
+          }
+          midiaBase64 = await new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = () => resolve(reader.result);
+            reader.onerror = () => reject(new Error('Falha ao ler o vídeo.'));
+            reader.readAsDataURL(vidFile);
+          });
+        }
+
+        await db.collection('beneficios_jogo').add({
+          titulo,
+          descricao,
+          tipoMidia,
+          midiaUrl,
+          midiaBase64,
+          criadoEm: firebase.firestore.FieldValue.serverTimestamp()
+        });
+
+        formBeneficio.reset();
+        atualizarCamposMidiaBeneficio();
+        alert('Benefício publicado!');
+      } catch (err) {
+        alert('Erro ao salvar benefício: ' + err.message);
+      } finally {
+        if (btn) btn.disabled = false;
+      }
     });
   }
 
-  // 2. Gestão de Apoiadores e Códigos de Lojistas
+  function iniciarBeneficiosAdmin() {
+    db.collection('beneficios_jogo').orderBy('criadoEm', 'desc').onSnapshot((snap) => {
+      const grid = document.getElementById('listaBeneficiosAdmin');
+      if (!grid) return;
+
+      if (snap.empty) {
+        grid.innerHTML = '<p style="color:#9ca3af;">Nenhum benefício cadastrado ainda.</p>';
+        return;
+      }
+
+      grid.innerHTML = snap.docs.map((doc) => {
+        const b = doc.data();
+        const srcVideo = b.tipoMidia === 'VIDEO_URL' ? b.midiaUrl : b.midiaBase64;
+        const midiaHtml = (b.tipoMidia === 'VIDEO_URL' || b.tipoMidia === 'VIDEO_ARQUIVO') && srcVideo
+          ? `<div class="img-frame"><video src="${escaparHTML(srcVideo)}" controls muted playsinline style="width:100%; height:100%; object-fit:cover;"></video></div>`
+          : renderizarImagemSegura(b.midiaBase64, b.titulo);
+
+        return `
+          <article class="supporter-card">
+            ${midiaHtml}
+            <div class="supporter-body">
+              <span class="badge-live">${escaparHTML(b.tipoMidia || 'IMAGEM')}</span>
+              <h4>${escaparHTML(b.titulo)}</h4>
+              <p>${escaparHTML(b.descricao)}</p>
+              <button type="button" class="btn-outline" style="border-color:#ef4444; color:#ef4444;" onclick="excluirBeneficio('${doc.id}')">Excluir</button>
+            </div>
+          </article>
+        `;
+      }).join('');
+    });
+  }
+
+  window.excluirBeneficio = async (id) => {
+    if (!confirm('Excluir este benefício?')) return;
+    await db.collection('beneficios_jogo').doc(id).delete();
+  };
+
+  // 4. Gestão de Apoiadores e Códigos de Lojistas
   const formNovoCodigo = document.getElementById('formNovoCodigoLojista');
   if (formNovoCodigo && !formNovoCodigo.dataset.bound) {
     formNovoCodigo.dataset.bound = 'true';
@@ -194,7 +519,7 @@ document.addEventListener('DOMContentLoaded', () => {
     await db.collection('apoiadores').doc(id).delete();
   };
 
-  // 3. Criar Álbum com Compactação Base64
+  // 5. Criar Álbum com Compactação Base64
   const formCriarAlbum = document.getElementById('formCriarAlbum');
   if (formCriarAlbum && !formCriarAlbum.dataset.bound) {
     formCriarAlbum.dataset.bound = 'true';
@@ -232,6 +557,45 @@ document.addEventListener('DOMContentLoaded', () => {
       } finally {
         if (btn) btn.disabled = false;
       }
+    });
+  }
+
+  // 6. Histórico de Jogos / Listas Antigas
+  function iniciarHistoricoJogos() {
+    db.collection('historico_jogos').orderBy('arquivadoEm', 'desc').onSnapshot((snap) => {
+      const container = document.getElementById('listaHistoricoJogos');
+      if (!container) return;
+
+      if (snap.empty) {
+        container.innerHTML = '<p style="color:#9ca3af;">Nenhuma lista antiga arquivada ainda.</p>';
+        return;
+      }
+
+      container.innerHTML = snap.docs.map((doc) => {
+        const h = doc.data();
+        const jogadores = Array.isArray(h.jogadores) ? h.jogadores : [];
+        const nomesResumo = jogadores.length
+          ? jogadores.map((j) => `${escaparHTML(j.nome)} (${escaparHTML(j.faccao)}${j.pago ? ' 💰' : ''})`).join(' • ')
+          : 'Sem jogadores registrados';
+
+        return `
+          <div style="padding:14px; margin-bottom:12px; background:#0b0d0e; border:1px solid var(--border-color); border-radius:8px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+              <div>
+                <span class="badge-live">${escaparHTML(h.dataJogo || 'DATA N/I')}</span>
+                <h4 style="margin-top:2px;">${escaparHTML(h.titulo || 'Jogo')}</h4>
+              </div>
+              <span class="counter">${jogadores.length} inscritos</span>
+            </div>
+            <p style="font-size:0.84rem; color:#d1d5db; margin-top:6px;">
+              <strong>Branding:</strong> ${escaparHTML(h.brandingSelecionado || 'Padrão')} |
+              <strong>Horários:</strong> ${escaparHTML(h.horaPortao || '')} / ${escaparHTML(h.horaGame || '')}
+            </p>
+            ${h.especificacao ? `<p style="font-size:0.82rem; color:#9ca3af; margin-top:4px;"><strong>Especificação:</strong> ${escaparHTML(h.especificacao)}</p>` : ''}
+            <p style="font-size:0.8rem; color:#9ca3af; margin-top:8px;"><strong>Lista salva:</strong> ${nomesResumo}</p>
+          </div>
+        `;
+      }).join('');
     });
   }
 });
