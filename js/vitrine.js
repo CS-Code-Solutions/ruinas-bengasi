@@ -46,15 +46,23 @@ document.addEventListener('DOMContentLoaded', () => {
     return raw;
   }
 
+  // Preserva integralmente os 11 dígitos nacionais (DDD + 9 + 8 dígitos) sem remover o 9
   function normalizarTelefoneWhatsapp(telefone) {
     let limpo = String(telefone || '').replace(/\D/g, '');
     if (!limpo) return '';
+
     if (limpo.length === 13 && limpo.startsWith('55')) {
-      limpo = limpo.slice(2);
+      return limpo;
     }
+
+    if (limpo.length === 11) {
+      return '55' + limpo;
+    }
+
     if (!limpo.startsWith('55')) {
-      limpo = '55' + limpo;
+      return '55' + limpo;
     }
+
     return limpo;
   }
 
@@ -166,7 +174,8 @@ document.addEventListener('DOMContentLoaded', () => {
   const btnComprovante = document.getElementById('btnEnviarComprovante');
   if (btnComprovante) {
     const msg = encodeURIComponent('Fala Leandro! Segue meu comprovante do Pix para o jogo no Ruínas Bengasi.');
-    btnComprovante.href = `https://wa.me/${WHATSAPP_ADM}?text=${msg}`;
+    const foneAdm = normalizarTelefoneWhatsapp(WHATSAPP_ADM);
+    btnComprovante.href = `https://api.whatsapp.com/send?phone=${foneAdm}&text=${msg}`;
   }
 
   // 3. Compartilhar no WhatsApp com preview da página
@@ -381,7 +390,7 @@ document.addEventListener('DOMContentLoaded', () => {
     atualizarExibicaoBriefing();
   });
 
-  // 7. Apoiadores e Lojistas Confirmados na Vitrine (Somem ao encerrar o game até confirmarem presença)
+  // 7. Apoiadores e Lojistas Confirmados na Vitrine (Sem duplicação e sem exibir registros excluídos)
   function timestampParaMs(val) {
     if (!val) return 0;
     if (typeof val.toMillis === 'function') return val.toMillis();
@@ -401,20 +410,31 @@ document.addEventListener('DOMContentLoaded', () => {
     const grid = document.getElementById('gridApoiadores');
     if (!grid) return;
 
-    const aceitosConfirmados = apoiadoresCache.filter(
-      (item) =>
-        item.aprovado === true &&
-        item.exibirNaVitrine !== false &&
-        pertenceAoJogoAtual(item)
+    const idsApoiadoresExistentes = new Set(apoiadoresCache.map((a) => a.id));
+
+    const lojistasConfirmados = lojistasAutorizadosCache.filter((item) => {
+      if (item.ativo !== true || item.exibirNaVitrine !== true || !pertenceAoJogoAtual(item)) {
+        return false;
+      }
+      if (item.apoiadorId && !idsApoiadoresExistentes.has(item.apoiadorId)) {
+        return false;
+      }
+      return Boolean(item.descricao || item.imagemBase64);
+    });
+
+    const apoiadorIdsJaRepresentadosPorLojista = new Set(
+      lojistasConfirmados.map((l) => l.apoiadorId).filter(Boolean)
     );
 
-    const lojistasConfirmados = lojistasAutorizadosCache.filter(
-      (item) =>
-        item.ativo === true &&
-        item.exibirNaVitrine === true &&
-        pertenceAoJogoAtual(item) &&
-        (item.descricao || item.imagemBase64)
-    );
+    const aceitosConfirmados = apoiadoresCache.filter((item) => {
+      if (item.aprovado !== true || item.exibirNaVitrine === false || !pertenceAoJogoAtual(item)) {
+        return false;
+      }
+      if (apoiadorIdsJaRepresentadosPorLojista.has(item.id)) {
+        return false;
+      }
+      return true;
+    });
 
     const combinados = [
       ...aceitosConfirmados,
@@ -444,7 +464,7 @@ document.addEventListener('DOMContentLoaded', () => {
             <p>${escaparHTML(descricao)}</p>
             ${
               wppLimpo
-                ? `<a href="https://wa.me/${wppLimpo}" target="_blank" rel="noopener noreferrer" class="btn-wpp vitrine-wpp-btn">Chamar no WhatsApp</a>`
+                ? `<a href="https://api.whatsapp.com/send?phone=${wppLimpo}" target="_blank" rel="noopener noreferrer" class="btn-wpp vitrine-wpp-btn">Chamar no WhatsApp</a>`
                 : ''
             }
           </div>
