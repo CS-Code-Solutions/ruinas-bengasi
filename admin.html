@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <script src="js/anti-flicker.js?v=18"></script>
+  <script src="js/anti-flicker.js?v=19"></script>
   <title>Comando ADM | Ruínas Bengasi Airsoft</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Black+Ops+One&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=18">
-  <link rel="stylesheet" href="css/admin.css?v=18">
+  <link rel="stylesheet" href="css/style.css?v=19">
+  <link rel="stylesheet" href="css/admin.css?v=19">
 </head>
 <body class="admin-page-body">
   <!-- Cabeçalho apenas quando o painel autenticado estiver aberto -->
@@ -159,8 +159,8 @@
               <input type="number" id="limiteVagasInput" min="1" max="200" value="25" required>
             </div>
             <div class="form-group">
-              <label for="limiteMaximoJogadoresInput">Limite Máximo de Jogadores (0 = +1 ao fechar)</label>
-              <input type="number" id="limiteMaximoJogadoresInput" min="0" max="500" value="0" required>
+              <label for="limiteMaximoJogadoresInput">Limite Máximo Total de Jogadores (Ex: 70 = 35 cada | 0 = sem teto)</label>
+              <input type="number" id="limiteMaximoJogadoresInput" min="0" max="1000" value="70" required>
             </div>
           </div>
 
@@ -401,8 +401,8 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-  <script src="js/firebase-config.js?v=18"></script>
-  <script src="js/utils.js?v=18"></script>
-  <script src="js/admin.js?v=18"></script>
+  <script src="js/firebase-config.js?v=19"></script>
+  <script src="js/utils.js?v=19"></script>
+  <script src="js/admin.js?v=19"></script>
 </body>
 </html>
