@@ -10,14 +10,12 @@ document.addEventListener('DOMContentLoaded', () => {
   const WHATSAPP_ADM = cfg.whatsappAdm || '555185435481';
 
   let limiteInicialVagas = VAGAS_BASE_PADRAO;
-  let limiteMaximoJogadores = 0; // 0 = expansão automática +1 ao fechar a lista
+  let limiteMaximoTotalJogadores = 70; // Ex: 70 total = 35 por facção (0 = sem teto)
 
   let jogadoresPmcCache = [];
   let jogadoresExercitoCache = [];
   let totalPmcAtual = 0;
   let totalExercitoAtual = 0;
-  let vagasAtivasPmc = VAGAS_BASE_PADRAO;
-  let vagasAtivasExercito = VAGAS_BASE_PADRAO;
 
   let brandingsCache = [];
   let configAtualCache = {
@@ -29,30 +27,36 @@ document.addEventListener('DOMContentLoaded', () => {
     especificacao: '',
     brandingSelecionado: 'PMC Mercenário vs Exército Militar',
     limiteVagas: VAGAS_BASE_PADRAO,
-    limiteMaximoJogadores: 0
+    limiteMaximoJogadores: 70
   };
 
-  // Calcula vagas ativas: inicia em 25 e cria +1 vaga ao fechar (até limiteMaximoJogadores se > 0)
-  function calcularVagasAtivas(qtdInscritos) {
+  function obterTetoPorFaccao() {
+    const tetoTotal = Number(limiteMaximoTotalJogadores) || 0;
+    if (tetoTotal <= 0) return 0;
+    return Math.max(1, Math.floor(tetoTotal / 2));
+  }
+
+  // Abre vagas espelhadas nos dois times (ex: começa em 25/25; ao bater 25 em um lado, abre 26 nos dois até o teto de 35 cada)
+  function calcularVagasEspelhadas() {
     const base = Math.max(1, Number(limiteInicialVagas) || VAGAS_BASE_PADRAO);
-    const teto = Number(limiteMaximoJogadores) || 0;
+    const tetoPorLado = obterTetoPorFaccao();
+    const maiorTime = Math.max(totalPmcAtual, totalExercitoAtual);
 
     let slots = base;
-    if (qtdInscritos >= base) {
-      slots = qtdInscritos + 1;
+    if (maiorTime >= base) {
+      slots = maiorTime + 1;
     }
-    if (teto > 0 && slots > teto) {
-      slots = teto;
+    if (tetoPorLado > 0 && slots > tetoPorLado) {
+      slots = tetoPorLado;
     }
     return slots;
   }
 
   function atualizarListasFaccoes() {
-    vagasAtivasPmc = calcularVagasAtivas(totalPmcAtual);
-    vagasAtivasExercito = calcularVagasAtivas(totalExercitoAtual);
+    const vagasEspelhadas = calcularVagasEspelhadas();
 
-    renderizarSlots('listaPmc', jogadoresPmcCache, vagasAtivasPmc, 'countPmc');
-    renderizarSlots('listaExercito', jogadoresExercitoCache, vagasAtivasExercito, 'countExercito');
+    renderizarSlots('listaPmc', jogadoresPmcCache, vagasEspelhadas, 'countPmc');
+    renderizarSlots('listaExercito', jogadoresExercitoCache, vagasEspelhadas, 'countExercito');
   }
 
   // 0. Controle do Banner em Vídeo MP4 (executa 1 vez e trava no último frame)
@@ -223,14 +227,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
       if (!nome) return;
 
-      const teto = Number(limiteMaximoJogadores) || 0;
-      if (teto > 0) {
-        if (faccao === 'PMC' && totalPmcAtual >= teto) {
-          alert(`O limite máximo de ${teto} jogadores na facção PMC / MERCENÁRIO foi atingido.`);
+      const tetoPorLado = obterTetoPorFaccao();
+      if (tetoPorLado > 0) {
+        if (faccao === 'PMC' && totalPmcAtual >= tetoPorLado) {
+          alert(`As ${tetoPorLado} vagas máximas da facção PMC / MERCENÁRIO já foram preenchidas.`);
           return;
         }
-        if (faccao === 'EXERCITO' && totalExercitoAtual >= teto) {
-          alert(`O limite máximo de ${teto} jogadores na facção EXÉRCITO MILITAR foi atingido.`);
+        if (faccao === 'EXERCITO' && totalExercitoAtual >= tetoPorLado) {
+          alert(`As ${tetoPorLado} vagas máximas da facção EXÉRCITO MILITAR já foram preenchidas.`);
           return;
         }
       }
@@ -302,7 +306,9 @@ document.addEventListener('DOMContentLoaded', () => {
     configAtualCache = { ...configAtualCache, ...d };
 
     limiteInicialVagas = Math.max(1, Number(d.limiteVagas) || VAGAS_BASE_PADRAO);
-    limiteMaximoJogadores = Math.max(0, Number(d.limiteMaximoJogadores) || 0);
+    limiteMaximoTotalJogadores = d.limiteMaximoJogadores !== undefined
+      ? Math.max(0, Number(d.limiteMaximoJogadores) || 0)
+      : 70;
 
     const elTitulo = document.getElementById('jogoTitulo');
     const elPortao = document.getElementById('horaPortao');
