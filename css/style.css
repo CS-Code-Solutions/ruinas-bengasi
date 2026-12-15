@@ -81,11 +81,18 @@ video,
   position: relative;
   width: 100%;
   max-width: 100%;
-  aspect-ratio: 16 / 9;
-  max-height: 440px;
+  aspect-ratio: 9 / 14;
+  max-height: 520px;
   border-radius: 0;
   border: none;
   cursor: pointer;
+}
+
+@media (min-width: 640px) {
+  .hero-video-frame {
+    aspect-ratio: 16 / 9;
+    max-height: 440px;
+  }
 }
 
 .hero-logo-corner {
