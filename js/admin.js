@@ -603,10 +603,9 @@ document.addEventListener('DOMContentLoaded', () => {
   function formatarLinkWhatsAppLojista(telefone, nomeLoja, codigo) {
     let limpo = String(telefone || '').replace(/\D/g, '');
     if (!limpo) return '';
-    if (limpo.length === 13 && limpo.startsWith('55')) {
-      limpo = limpo.slice(2);
-    }
-    if (!limpo.startsWith('55')) {
+    if (limpo.length === 11) {
+      limpo = '55' + limpo;
+    } else if (!limpo.startsWith('55')) {
       limpo = '55' + limpo;
     }
 
@@ -614,7 +613,7 @@ document.addEventListener('DOMContentLoaded', () => {
       `Olá *${nomeLoja}*! Sua solicitação no *Ruínas Bengasi Airsoft* foi aprovada para o jogo da semana.\n` +
       `Seu código de acesso na Área do Lojista é: *${codigo}*`
     );
-    return `https://wa.me/${limpo}?text=${texto}`;
+    return `https://api.whatsapp.com/send?phone=${limpo}&text=${texto}`;
   }
 
   const btnGerarNovoLojistaAuto = document.getElementById('btnGerarNovoLojistaAuto');
@@ -706,7 +705,8 @@ document.addEventListener('DOMContentLoaded', () => {
       dataJogo: dataJogoAtual
     }, { merge: true });
 
-    await db.collection('lojistas_autorizados').add({
+    const vinculoSnap = await db.collection('lojistas_autorizados').where('apoiadorId', '==', id).get();
+    const dadosLojista = {
       nome: nomeFinal,
       codigo: codigoGerado,
       whatsapp: item.whatsapp || '',
@@ -717,15 +717,39 @@ document.addEventListener('DOMContentLoaded', () => {
       exibirNaVitrine: true,
       dataJogo: dataJogoAtual,
       ativo: true,
-      criadoEm: firebase.firestore.FieldValue.serverTimestamp()
-    });
+      atualizadoEm: firebase.firestore.FieldValue.serverTimestamp()
+    };
+
+    if (!vinculoSnap.empty) {
+      await vinculoSnap.docs[0].ref.set(dadosLojista, { merge: true });
+    } else {
+      await db.collection('lojistas_autorizados').add({
+        ...dadosLojista,
+        criadoEm: firebase.firestore.FieldValue.serverTimestamp()
+      });
+    }
 
     alert(`Lojista aceito para o jogo da semana!\nNome: ${nomeFinal}\nCódigo automático: ${codigoGerado}\nUse "WhatsApp" no card para mandar direto ao número cadastrado.`);
   };
 
   window.excluirApoiador = async (id) => {
     if (!confirm('Excluir esta postagem de apoiador/lojista?')) return;
+
+    const item = apoiadoresCacheAtual.find((x) => x.id === id);
     await db.collection('apoiadores').doc(id).delete();
+
+    const porIdSnap = await db.collection('lojistas_autorizados').where('apoiadorId', '==', id).get();
+    const batch = db.batch();
+    porIdSnap.docs.forEach((doc) => batch.delete(doc.ref));
+
+    if (item?.codigoAcesso) {
+      const porCodSnap = await db.collection('lojistas_autorizados').where('codigo', '==', item.codigoAcesso).get();
+      porCodSnap.docs.forEach((doc) => batch.delete(doc.ref));
+    }
+
+    if (!porIdSnap.empty || item?.codigoAcesso) {
+      await batch.commit();
+    }
   };
 
   // 4. Criar, Editar e Excluir Álbuns com Compactação Base64
