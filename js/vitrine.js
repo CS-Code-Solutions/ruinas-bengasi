@@ -18,6 +18,9 @@ document.addEventListener('DOMContentLoaded', () => {
   let totalExercitoAtual = 0;
 
   let brandingsCache = [];
+  let apoiadoresAprovadosCache = [];
+  let lojistasCardsCache = [];
+
   let configAtualCache = {
     titulo: 'Sábado 12/12/26 (Manhã)',
     dataJogo: '',
@@ -367,48 +370,85 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     );
 
-  // 8. Apoiadores e Lojistas (Aprovados em Tempo Real + Anti-Imagem Fantasma)
+  // 8. Apoiadores e Lojistas Aceitos pelo ADM na Página Inicial (Card: Imagem, Nome e Descrição)
+  function timestampParaMs(val) {
+    if (!val) return 0;
+    if (typeof val.toMillis === 'function') return val.toMillis();
+    if (typeof val.seconds === 'number') return val.seconds * 1000;
+    return Number(val) || 0;
+  }
+
+  function renderizarCardsApoiadoresELojistas() {
+    const grid = document.getElementById('gridApoiadores');
+    if (!grid) return;
+
+    const combinados = [
+      ...apoiadoresAprovadosCache,
+      ...lojistasCardsCache
+    ].sort((a, b) => timestampParaMs(b.criadoEm) - timestampParaMs(a.criadoEm));
+
+    if (!combinados.length) {
+      grid.innerHTML = '<p style="color:#9ca3af">Nenhum apoiador ou lojista confirmado para este jogo ainda.</p>';
+      return;
+    }
+
+    grid.innerHTML = combinados.map((d) => {
+      const nome = d.nomeLoja || d.nome || 'Lojista Confirmado';
+      const descricao = d.servico || d.descricao || 'Parceiro e lojista confirmado no campo.';
+      const imagem = d.imagemBase64 || 'images/banner-share.jpg';
+
+      let wppLimpo = String(d.whatsapp || '').replace(/\D/g, '');
+      if (wppLimpo && !wppLimpo.startsWith('55')) {
+        wppLimpo = '55' + wppLimpo;
+      }
+
+      const imgBloco = typeof renderizarImagemSegura === 'function'
+        ? renderizarImagemSegura(imagem, nome, 'supporter-img')
+        : `<div class="img-frame"><img src="${escaparHTML(imagem)}" alt="${escaparHTML(nome)}" class="img-fade is-loaded"></div>`;
+
+      return `
+        <article class="supporter-card">
+          ${imgBloco}
+          <div class="supporter-body">
+            <h4>${escaparHTML(nome)}</h4>
+            <p>${escaparHTML(descricao)}</p>
+            ${
+              wppLimpo
+                ? `<a href="https://wa.me/${wppLimpo}" target="_blank" rel="noopener noreferrer" class="btn-wpp" style="width:100%">Chamar no WhatsApp</a>`
+                : ''
+            }
+          </div>
+        </article>
+      `;
+    }).join('');
+  }
+
   db.collection('apoiadores')
     .where('aprovado', '==', true)
-    .orderBy('criadoEm', 'desc')
     .onSnapshot(
       (snap) => {
-        const grid = document.getElementById('gridApoiadores');
-        if (!grid) return;
-
-        if (snap.empty) {
-          grid.innerHTML = '<p style="color:#9ca3af">Nenhum apoiador confirmado para este jogo ainda.</p>';
-          return;
-        }
-
-        grid.innerHTML = snap.docs.map((doc) => {
-          const d = doc.data();
-          let wppLimpo = String(d.whatsapp || '').replace(/\D/g, '');
-          if (wppLimpo && !wppLimpo.startsWith('55')) {
-            wppLimpo = '55' + wppLimpo;
-          }
-
-          const imgBloco = typeof renderizarImagemSegura === 'function'
-            ? renderizarImagemSegura(d.imagemBase64, d.nomeLoja || 'Apoiador', 'supporter-img')
-            : `<div class="img-frame"><img src="${escaparHTML(d.imagemBase64)}" alt="${escaparHTML(d.nomeLoja)}" class="img-fade is-loaded"></div>`;
-
-          return `
-            <article class="supporter-card">
-              ${imgBloco}
-              <div class="supporter-body">
-                <h4>${escaparHTML(d.nomeLoja)}</h4>
-                <p>${escaparHTML(d.servico)}</p>
-                ${
-                  wppLimpo
-                    ? `<a href="https://wa.me/${wppLimpo}" target="_blank" rel="noopener noreferrer" class="btn-wpp" style="width:100%">Chamar no WhatsApp</a>`
-                    : ''
-                }
-              </div>
-            </article>`;
-        }).join('');
+        apoiadoresAprovadosCache = snap.docs.map((doc) => ({
+          id: doc.id,
+          ...doc.data()
+        }));
+        renderizarCardsApoiadoresELojistas();
       },
       (err) => {
-        console.error('Erro ao carregar apoiadores:', err);
+        console.error('Erro ao carregar apoiadores aprovados:', err);
+      }
+    );
+
+  db.collection('lojistas_autorizados')
+    .where('ativo', '==', true)
+    .onSnapshot(
+      (snap) => {
+        lojistasCardsCache = snap.docs
+          .map((doc) => ({ id: doc.id, ...doc.data() }))
+          .filter((item) => item.exibirNaVitrine !== false && (item.descricao || item.imagemBase64));
+        renderizarCardsApoiadoresELojistas();
+      },
+      (err) => {
+        console.error('Erro ao carregar lojistas autorizados:', err);
       }
     );
 
