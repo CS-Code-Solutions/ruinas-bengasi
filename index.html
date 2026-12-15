@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <link rel="icon" type="image/png" href="images/logob.png">
   <link rel="apple-touch-icon" href="images/logob.png">
-  <script src="js/anti-flicker.js?v=25"></script>
+  <script src="js/anti-flicker.js?v=27"></script>
   <title>Ruínas Bengasi Airsoft | Lista de Jogo e Operações</title>
 
   <meta name="description" content="Alistamento oficial Ruínas Bengasi Airsoft. Escolha sua facção (PMC Mercenário x Exército Militar), confira horários e garanta sua vaga.">
@@ -23,7 +23,7 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Black+Ops+One&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=25">
+  <link rel="stylesheet" href="css/style.css?v=27">
 </head>
 <body>
   <!-- Banner MP4 de lado a lado sem borda arredondada e sem texto por trás -->
@@ -207,26 +207,29 @@
       <form id="formApoiador">
         <input type="hidden" id="tipoEnvioApoiador" value="solicitacao">
         <div id="campoCodigoLojista" class="form-group hidden">
-          <label>Código de Acesso do Lojista</label>
-          <input type="password" id="codigoLojista" placeholder="Digite seu código fornecido pelo ADM">
+          <label for="codigoLojista">Código de Acesso do Lojista</label>
+          <input type="text" id="codigoLojista" placeholder="Digite seu código fornecido pelo ADM">
+          <small id="avisoCodigoLojista" style="display:block; margin-top:6px; color:#9ca3af; font-size:0.78rem;">
+            Informe apenas o código para confirmar presença usando os dados do seu cadastro anterior (ou preencha abaixo para atualizar).
+          </small>
         </div>
         <div class="form-group">
-          <label>Nome da Loja / Apoiador</label>
+          <label id="labelNomeLoja" for="nomeLoja">Nome da Loja / Apoiador</label>
           <input type="text" id="nomeLoja" required maxlength="50" placeholder="Ex: Tactical Store RS">
         </div>
         <div class="form-group">
-          <label>WhatsApp para Contato</label>
+          <label id="labelWhatsLoja" for="whatsLoja">WhatsApp para Contato</label>
           <input type="tel" id="whatsLoja" required placeholder="(51) 99999-9999">
         </div>
         <div class="form-group">
-          <label>Serviço / Produtos que levará ao campo</label>
+          <label id="labelTextoServico" for="textoServico">Serviço / Produtos que levará ao campo</label>
           <textarea id="textoServico" rows="3" required maxlength="180" placeholder="Ex: Estaremos no campo com BBs 0.28g, Green Gas, recarga de HPA e lanches!"></textarea>
         </div>
         <div class="form-group">
-          <label>Foto / Banner do Serviço (Compactação automática)</label>
+          <label id="labelFotoServico" for="fotoServico">Foto / Banner do Serviço (Compactação automática)</label>
           <input type="file" id="fotoServico" accept="image/*" required>
         </div>
-        <button type="submit" class="btn-primary w-full">Enviar Publicação</button>
+        <button type="submit" id="btnSubmitApoiador" class="btn-primary w-full">Enviar Publicação</button>
       </form>
     </div>
   </div>
@@ -256,8 +259,8 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-  <script src="js/firebase-config.js?v=25"></script>
-  <script src="js/utils.js?v=25"></script>
-  <script src="js/vitrine.js?v=25"></script>
+  <script src="js/firebase-config.js?v=27"></script>
+  <script src="js/utils.js?v=27"></script>
+  <script src="js/vitrine.js?v=27"></script>
 </body>
 </html>
