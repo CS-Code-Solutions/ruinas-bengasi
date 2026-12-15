@@ -359,7 +359,7 @@ document.addEventListener('DOMContentLoaded', () => {
     atualizarExibicaoBriefing();
   });
 
-  // 7. Apoiadores e Lojistas da Semana/Jogo Atual (Apenas Aceitos pelo ADM ou Cadastrados com Código)
+  // 7. Apoiadores e Lojistas Confirmados na Vitrine (Somem ao encerrar o game até confirmarem presença)
   function timestampParaMs(val) {
     if (!val) return 0;
     if (typeof val.toMillis === 'function') return val.toMillis();
@@ -371,7 +371,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const dataJogoAtual = String(configAtualCache.dataJogo || configAtualCache.listaAtivaData || '').trim();
     if (!dataJogoAtual) return true;
     const dataItem = String(item.dataJogo || item.cicloData || '').trim();
-    // Compatibilidade com registros antigos sem dataJogo ou com data do jogo atual
     return !dataItem || dataItem === dataJogoAtual;
   }
 
@@ -379,21 +378,24 @@ document.addEventListener('DOMContentLoaded', () => {
     const grid = document.getElementById('gridApoiadores');
     if (!grid) return;
 
-    const aceitosDaSemana = apoiadoresCache.filter(
-      (item) => item.aprovado === true && pertenceAoJogoAtual(item)
+    const aceitosConfirmados = apoiadoresCache.filter(
+      (item) =>
+        item.aprovado === true &&
+        item.exibirNaVitrine !== false &&
+        pertenceAoJogoAtual(item)
     );
 
-    const cadastradosPorCodigoDaSemana = lojistasAutorizadosCache.filter(
+    const lojistasConfirmados = lojistasAutorizadosCache.filter(
       (item) =>
         item.ativo === true &&
-        item.viaCodigo === true &&
+        item.exibirNaVitrine === true &&
         pertenceAoJogoAtual(item) &&
         (item.descricao || item.imagemBase64)
     );
 
     const combinados = [
-      ...aceitosDaSemana,
-      ...cadastradosPorCodigoDaSemana
+      ...aceitosConfirmados,
+      ...lojistasConfirmados
     ].sort((a, b) => timestampParaMs(b.criadoEm) - timestampParaMs(a.criadoEm));
 
     if (!combinados.length) {
@@ -461,20 +463,65 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     );
 
-  // 8. Modais de Lojista Cadastrado vs Solicitação
+  // 8. Modais de Lojista Cadastrado (apenas código necessário) vs Solicitação
   const modal = document.getElementById('modalApoiador');
   const campoCodigo = document.getElementById('campoCodigoLojista');
   const tipoInput = document.getElementById('tipoEnvioApoiador');
   const formApoiador = document.getElementById('formApoiador');
+  const inputNomeLoja = document.getElementById('nomeLoja');
+  const inputWhatsLoja = document.getElementById('whatsLoja');
+  const inputTextoServico = document.getElementById('textoServico');
+  const inputFotoServico = document.getElementById('fotoServico');
+
+  function configurarModoModalApoiador(modo) {
+    const isLojista = modo === 'lojista';
+    if (tipoInput) tipoInput.value = modo;
+    if (campoCodigo) campoCodigo.classList.toggle('hidden', !isLojista);
+
+    const titulo = document.getElementById('modalApoiadorTitulo');
+    if (titulo) {
+      titulo.textContent = isLojista
+        ? 'Confirmar Presença — Área do Lojista'
+        : 'Solicitar Divulgação no Campo';
+    }
+
+    const labelNome = document.getElementById('labelNomeLoja');
+    const labelWhats = document.getElementById('labelWhatsLoja');
+    const labelServico = document.getElementById('labelTextoServico');
+    const labelFoto = document.getElementById('labelFotoServico');
+
+    if (labelNome) {
+      labelNome.textContent = isLojista
+        ? 'Nome da Loja / Apoiador (opcional — puxa do cadastro)'
+        : 'Nome da Loja / Apoiador';
+    }
+    if (labelWhats) {
+      labelWhats.textContent = isLojista
+        ? 'WhatsApp para Contato (opcional — puxa do cadastro)'
+        : 'WhatsApp para Contato';
+    }
+    if (labelServico) {
+      labelServico.textContent = isLojista
+        ? 'Serviço / Produtos que levará ao campo (opcional — puxa do cadastro)'
+        : 'Serviço / Produtos que levará ao campo';
+    }
+    if (labelFoto) {
+      labelFoto.textContent = isLojista
+        ? 'Foto / Banner do Serviço (opcional — puxa do cadastro)'
+        : 'Foto / Banner do Serviço (Compactação automática)';
+    }
+
+    if (inputNomeLoja) inputNomeLoja.required = !isLojista;
+    if (inputWhatsLoja) inputWhatsLoja.required = !isLojista;
+    if (inputTextoServico) inputTextoServico.required = !isLojista;
+    if (inputFotoServico) inputFotoServico.required = !isLojista;
+  }
 
   const btnPostarLojista = document.getElementById('btnPostarLojista');
   if (btnPostarLojista && !btnPostarLojista.dataset.bound) {
     btnPostarLojista.dataset.bound = 'true';
     btnPostarLojista.addEventListener('click', () => {
-      if (tipoInput) tipoInput.value = 'lojista';
-      if (campoCodigo) campoCodigo.classList.remove('hidden');
-      const titulo = document.getElementById('modalApoiadorTitulo');
-      if (titulo) titulo.textContent = 'Cadastro / Postagem — Lojista com Código';
+      configurarModoModalApoiador('lojista');
       if (modal) modal.classList.remove('hidden');
     });
   }
@@ -483,10 +530,7 @@ document.addEventListener('DOMContentLoaded', () => {
   if (btnSolicitarApoio && !btnSolicitarApoio.dataset.bound) {
     btnSolicitarApoio.dataset.bound = 'true';
     btnSolicitarApoio.addEventListener('click', () => {
-      if (tipoInput) tipoInput.value = 'solicitacao';
-      if (campoCodigo) campoCodigo.classList.add('hidden');
-      const titulo = document.getElementById('modalApoiadorTitulo');
-      if (titulo) titulo.textContent = 'Solicitar Divulgação no Campo';
+      configurarModoModalApoiador('solicitacao');
       if (modal) modal.classList.remove('hidden');
     });
   }
@@ -511,24 +555,18 @@ document.addEventListener('DOMContentLoaded', () => {
     formApoiador.addEventListener('submit', async (e) => {
       e.preventDefault();
 
-      const btnSubmit = formApoiador.querySelector('button[type="submit"]');
+      const btnSubmit = document.getElementById('btnSubmitApoiador') || formApoiador.querySelector('button[type="submit"]');
       const tipo = tipoInput ? tipoInput.value : 'solicitacao';
       const codigo = (document.getElementById('codigoLojista')?.value || '').trim();
-      const nomeLoja = (document.getElementById('nomeLoja')?.value || '').trim();
-      const whatsapp = (document.getElementById('whatsLoja')?.value || '').trim();
-      const servico = (document.getElementById('textoServico')?.value || '').trim();
-      const arquivo = document.getElementById('fotoServico')?.files?.[0];
-
-      if (!nomeLoja || !servico || !arquivo) {
-        alert('Preencha todos os campos e selecione uma imagem.');
-        return;
-      }
+      const nomeDigitado = (inputNomeLoja?.value || '').trim();
+      const whatsDigitado = (inputWhatsLoja?.value || '').trim();
+      const servicoDigitado = (inputTextoServico?.value || '').trim();
+      const arquivo = inputFotoServico?.files?.[0];
 
       if (btnSubmit) btnSubmit.disabled = true;
 
       try {
         const dataJogoAtual = String(configAtualCache.dataJogo || configAtualCache.listaAtivaData || '').trim();
-        const imagemBase64 = await compactarImagemBase64(arquivo, 720, 0.7);
 
         if (tipo === 'lojista') {
           if (!codigo) {
@@ -548,11 +586,20 @@ document.addEventListener('DOMContentLoaded', () => {
           }
 
           const lojistaDoc = lojistaSnap.docs[0];
+          const anterior = lojistaDoc.data() || {};
+
+          const nomeFinal = nomeDigitado || anterior.nome || 'Lojista Confirmado';
+          const whatsFinal = whatsDigitado || anterior.whatsapp || '';
+          const servicoFinal = servicoDigitado || anterior.descricao || 'Parceiro e lojista confirmado no campo.';
+          const imagemFinal = arquivo
+            ? await compactarImagemBase64(arquivo, 720, 0.7)
+            : (anterior.imagemBase64 || 'images/banner-share.jpg');
+
           await lojistaDoc.ref.set({
-            nome: nomeLoja,
-            whatsapp,
-            descricao: servico,
-            imagemBase64,
+            nome: nomeFinal,
+            whatsapp: whatsFinal,
+            descricao: servicoFinal,
+            imagemBase64: imagemFinal,
             viaCodigo: true,
             exibirNaVitrine: true,
             ativo: true,
@@ -562,16 +609,24 @@ document.addEventListener('DOMContentLoaded', () => {
 
           formApoiador.reset();
           if (modal) modal.classList.add('hidden');
-          alert('Cadastro confirmado com código e publicado para o jogo atual!');
+          alert(`Presença confirmada para ${nomeFinal} usando os dados do cadastro!`);
           return;
         }
 
+        if (!nomeDigitado || !servicoDigitado || !arquivo) {
+          alert('Preencha todos os campos e selecione uma imagem.');
+          return;
+        }
+
+        const imagemBase64 = await compactarImagemBase64(arquivo, 720, 0.7);
+
         await db.collection('apoiadores').add({
-          nomeLoja,
-          whatsapp,
-          servico,
+          nomeLoja: nomeDigitado,
+          whatsapp: whatsDigitado,
+          servico: servicoDigitado,
           imagemBase64,
           aprovado: false,
+          exibirNaVitrine: false,
           viaCodigo: false,
           dataJogo: dataJogoAtual,
           criadoEm: firebase.firestore.FieldValue.serverTimestamp()
