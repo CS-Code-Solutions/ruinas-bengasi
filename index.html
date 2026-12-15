@@ -3,14 +3,13 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <script src="js/anti-flicker.js?v=1"></script>
+  <script src="js/anti-flicker.js?v=3"></script>
   <title>Ruínas Bengasi Airsoft | Lista de Jogo e Operações</title>
 
-  <!-- Preview Profissional WhatsApp / Open Graph (Usar banner-share.jpg 1200x630 fundo sólido) -->
   <meta name="description" content="Alistamento oficial Ruínas Bengasi Airsoft. Escolha sua facção (PMC Mercenário x Exército Militar), confira horários e garanta sua vaga.">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Ruínas Bengasi Airsoft">
-  <meta property="og:title" content=" alistamento Aberto — Ruínas Bengasi Airsoft">
+  <meta property="og:title" content="Alistamento Aberto — Ruínas Bengasi Airsoft">
   <meta property="og:description" content="PMC Mercenário vs Exército Militar. Portão 07h30 | Game 08h30 às 12h00. Inscreva-se na lista em tempo real!">
   <meta property="og:url" content="https://seudominio.com.br/">
   <meta property="og:image" content="https://seudominio.com.br/images/banner-share.jpg">
@@ -22,7 +21,7 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Black+Ops+One&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=1">
+  <link rel="stylesheet" href="css/style.css?v=3">
 </head>
 <body>
   <!-- Cabeçalho Tático -->
@@ -31,27 +30,50 @@
       <div class="brand">
         <img src="images/logo-bengasi.png" alt="Patch Ruínas Bengasi" class="brand-logo">
         <div>
-          <span class="brand-tag">CAMPO CQB & MATA</span>
+          <span class="brand-tag">CAMPO CQB &amp; MATA</span>
           <h1>RUÍNAS BENGASI</h1>
         </div>
       </div>
       <nav class="nav-links">
         <a href="index.html" class="active">Alistamento</a>
-        <a href="galeria.html">Álbuns & Fotos</a>
+        <a href="galeria.html">Álbuns &amp; Fotos</a>
         <a href="admin.html" class="btn-adm-nav">Comando ADM</a>
       </nav>
     </div>
   </header>
 
   <main class="container">
-    <!-- Hero / Briefing do Próximo Jogo -->
+    <!-- Espaço para Banner em Vídeo MP4 -->
+    <section class="video-banner-section" aria-label="Banner em vídeo do campo">
+      <div class="video-banner-frame">
+        <div id="videoSkeleton" class="img-skeleton">CARREGANDO BANNER TÁTICO...</div>
+        <video
+          id="bannerVideoMp4"
+          class="video-banner-media"
+          autoplay
+          muted
+          loop
+          playsinline
+          preload="metadata"
+          poster="images/banner-share.jpg"
+        >
+          <source src="videos/banner-bengasi.mp4" type="video/mp4">
+        </video>
+        <div id="videoPlaceholderFallback" class="video-fallback-overlay">
+          <span class="badge-live">BANNER MP4 PRONTO PARA VÍDEO</span>
+          <p>Coloque seu vídeo em <code>videos/banner-bengasi.mp4</code> para exibir aqui.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Briefing do Próximo Jogo -->
     <section class="briefing-card">
       <div class="briefing-header">
         <div>
           <span class="badge-live">● LISTA ABERTA EM TEMPO REAL</span>
           <h2 id="jogoTitulo">Sábado 12/12/26 (Manhã)</h2>
         </div>
-        <button id="btnCompartilharWpp" class="btn-wpp">Compartilhar no WhatsApp</button>
+        <button type="button" id="btnCompartilharWpp" class="btn-wpp">Compartilhar no WhatsApp</button>
       </div>
 
       <div class="briefing-grid">
@@ -62,7 +84,7 @@
         </div>
 
         <div class="info-box pix-box">
-          <strong>Valores & Pagamento Pix</strong>
+          <strong>Valores &amp; Pagamento Pix</strong>
           <p><span class="price-highlight">R$ 35,00</span> até Sexta-feira (No dia: R$ 50,00)</p>
           <p class="pix-owner">Favorecido: <strong>LEANDRO FORTUNA</strong> (Mercado Pago)</p>
           <div class="pix-copy-row">
@@ -100,7 +122,6 @@
 
     <!-- Listas de Facções em Tempo Real (PMC vs Exército) -->
     <section class="factions-grid">
-      <!-- Coluna PMC -->
       <div class="faction-card pmc-theme">
         <div class="faction-header">
           <div>
@@ -112,7 +133,6 @@
         <ol id="listaPmc" class="player-list"></ol>
       </div>
 
-      <!-- Coluna Exército -->
       <div class="faction-card army-theme">
         <div class="faction-header">
           <div>
@@ -129,7 +149,7 @@
     <section class="supporters-section">
       <div class="section-head">
         <div>
-          <h3>Apoiadores & Lojistas Confirmados no Campo</h3>
+          <h3>Apoiadores &amp; Lojistas Confirmados no Campo</h3>
           <p>Equipamentos, BBs, manutenção e alimentação presentes neste jogo</p>
         </div>
         <div class="supporter-actions">
@@ -138,7 +158,6 @@
         </div>
       </div>
 
-      <!-- Grid de Posts Aprovados -->
       <div id="gridApoiadores" class="supporters-grid"></div>
     </section>
   </main>
@@ -179,13 +198,18 @@
 
   <!-- Banner Consentimento LGPD -->
   <div id="lgpdBanner" class="lgpd-banner hidden">
-    <p>Utilizamos seus dados (Nome/QRA) exclusivamente para organizar a lista de jogos e controle de portaria conforme a LGPD. Leia nossa <a href="privacidade.html">Política de Privacidade</a>.</p>
-    <button type="button" id="btnAceitarLgpd" class="btn-primary">Concordo e Continuar</button>
+    <p>Usamos seu Nome/QRA apenas para a lista de jogo e portaria conforme a <a href="privacidade.html">LGPD e Política de Privacidade</a>.</p>
+    <button type="button" id="btnAceitarLgpd" class="btn-primary">Concordo</button>
   </div>
 
   <footer class="footer">
     <div class="container footer-inner">
-      <p>Ruínas Bengasi Airsoft — 379 R. Aurélio Pôrto</p>
+      <div>
+        <p>Ruínas Bengasi Airsoft — 379 R. Aurélio Pôrto</p>
+        <a href="https://www.instagram.com/cs_code_solutions?exln=Ym1mNDMzYTYxa3d6" target="_blank" rel="noopener" class="footer-signature">
+          Powered by CS Code Solutions
+        </a>
+      </div>
       <div class="footer-links">
         <a href="privacidade.html">Política de Privacidade</a>
         <a href="privacidade.html#lgpd">Termos LGPD</a>
@@ -193,12 +217,11 @@
     </div>
   </footer>
 
-  <!-- Firebase SDKs + Módulos JS -->
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-  <script src="js/firebase-config.js?v=1"></script>
-  <script src="js/utils.js?v=1"></script>
-  <script src="js/vitrine.js?v=1"></script>
+  <script src="js/firebase-config.js?v=3"></script>
+  <script src="js/utils.js?v=3"></script>
+  <script src="js/vitrine.js?v=3"></script>
 </body>
 </html>
