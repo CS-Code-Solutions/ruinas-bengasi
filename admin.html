@@ -3,17 +3,17 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <script src="js/anti-flicker.js?v=12"></script>
+  <script src="js/anti-flicker.js?v=15"></script>
   <title>Comando ADM | Ruínas Bengasi Airsoft</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Black+Ops+One&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=12">
-  <link rel="stylesheet" href="css/admin.css?v=12">
+  <link rel="stylesheet" href="css/style.css?v=15">
+  <link rel="stylesheet" href="css/admin.css?v=15">
 </head>
 <body class="admin-page-body">
   <!-- Cabeçalho apenas quando o painel autenticado estiver aberto -->
-  <header id="topbarAdmAutenticado" class="topbar hidden">
-    <div class="container topbar-inner">
+  <header id="topbarAdmAutenticado" class="topbar adm-topbar hidden">
+    <div class="container topbar-inner adm-topbar-inner">
       <div class="brand">
         <img src="images/logob.png" alt="Logo Ruínas Bengasi" class="brand-logo">
         <div>
@@ -21,12 +21,56 @@
           <h1>COMANDO ADM</h1>
         </div>
       </div>
-      <nav class="nav-links">
-        <a href="index.html">Ver Vitrine</a>
-        <a href="galeria.html">Ver Álbuns</a>
-        <button type="button" id="btnLogoutAdm" class="btn-outline">Sair</button>
-      </nav>
+
+      <div class="adm-header-actions">
+        <button
+          type="button"
+          id="btnToggleMenuAdm"
+          class="adm-burger-btn"
+          aria-label="Abrir menu de navegação"
+          aria-expanded="false"
+        >
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+
+        <button
+          type="button"
+          id="btnLogoutAdm"
+          class="adm-power-btn"
+          title="Sair do Comando ADM"
+          aria-label="Sair do Comando ADM"
+        >
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 2v10"></path>
+            <path d="M18.36 6.64a9 9 0 1 1-12.73 0"></path>
+          </svg>
+        </button>
+      </div>
     </div>
+
+    <!-- Menu Hambúrguer do Comando ADM -->
+    <nav id="menuHamburguerAdm" class="adm-drawer hidden" aria-label="Menu do Comando ADM">
+      <div class="container adm-drawer-inner">
+        <div class="adm-drawer-group">
+          <span class="adm-drawer-label">Páginas</span>
+          <a href="index.html" class="adm-drawer-link">Ver Vitrine</a>
+          <a href="galeria.html" class="adm-drawer-link">Ver Álbuns</a>
+        </div>
+
+        <div class="adm-drawer-group">
+          <span class="adm-drawer-label">Seções do Painel</span>
+          <button type="button" class="adm-drawer-item is-active" data-adm-sec="all">Mostrar Tudo</button>
+          <button type="button" class="adm-drawer-item" data-adm-sec="sec-ciclo">Ciclo de Jogo &amp; Briefing</button>
+          <button type="button" class="adm-drawer-item" data-adm-sec="sec-pagamentos">Confirmar Pagamentos</button>
+          <button type="button" class="adm-drawer-item" data-adm-sec="sec-beneficios">Benefícios</button>
+          <button type="button" class="adm-drawer-item" data-adm-sec="sec-apoiadores">Apoiadores &amp; Lojistas</button>
+          <button type="button" class="adm-drawer-item" data-adm-sec="sec-albuns">Álbuns de Fotos</button>
+          <button type="button" class="adm-drawer-item" data-adm-sec="sec-historico">Histórico de Jogos</button>
+        </div>
+      </div>
+    </nav>
   </header>
 
   <main class="container">
@@ -68,7 +112,7 @@
     <!-- Painel Autenticado do Administrador -->
     <div id="painelAdm" class="hidden">
       <!-- 1. Nova Lista por Dia Específico + Especificação + Briefing/Branding Ativo -->
-      <section class="briefing-card">
+      <section id="sec-ciclo" class="briefing-card adm-section">
         <div class="briefing-header">
           <div>
             <span class="badge-live">CICLO DE JOGO &amp; BRIEFING</span>
@@ -77,16 +121,16 @@
         </div>
 
         <form id="formConfigJogoDia">
-          <div class="alistamento-form">
-            <div class="form-group" style="flex:1; min-width:190px;">
+          <div class="alistamento-form adm-grid-3">
+            <div class="form-group">
               <label for="dataEspecificaJogo">Data do Jogo</label>
               <input type="date" id="dataEspecificaJogo" required>
             </div>
-            <div class="form-group" style="flex:2; min-width:220px;">
+            <div class="form-group">
               <label for="tituloListaJogo">Título / Turno da Lista</label>
               <input type="text" id="tituloListaJogo" placeholder="Ex: Sábado 19/12/26 (Manhã)" required>
             </div>
-            <div class="form-group" style="flex:1; min-width:200px;">
+            <div class="form-group">
               <label for="selectBrandingJogo">Briefing do Jogo (Após Posicionamento)</label>
               <select id="selectBrandingJogo">
                 <option value="PMC Mercenário vs Exército Militar">PMC Mercenário vs Exército Militar</option>
@@ -94,16 +138,16 @@
             </div>
           </div>
 
-          <div class="alistamento-form" style="margin-top:6px;">
-            <div class="form-group" style="flex:1; min-width:140px;">
+          <div class="alistamento-form adm-grid-3" style="margin-top:6px;">
+            <div class="form-group">
               <label for="horaPortaoInput">Portão</label>
               <input type="text" id="horaPortaoInput" value="07h30" required>
             </div>
-            <div class="form-group" style="flex:1; min-width:140px;">
+            <div class="form-group">
               <label for="horaBriefingInput">Briefing</label>
               <input type="text" id="horaBriefingInput" value="08h15" required>
             </div>
-            <div class="form-group" style="flex:1; min-width:170px;">
+            <div class="form-group">
               <label for="horaGameInput">Horário do Game</label>
               <input type="text" id="horaGameInput" value="08h30 às 12h00" required>
             </div>
@@ -119,7 +163,7 @@
             ></textarea>
           </div>
 
-          <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:8px;">
+          <div class="adm-action-row">
             <button type="submit" id="btnSalvarConfigJogo" class="btn-secondary">
               Salvar Especificação e Briefing
             </button>
@@ -130,8 +174,8 @@
         </form>
 
         <!-- Cadastrar Novo Briefing (abre ao clicar no botão) -->
-        <div style="margin-top:22px; padding-top:18px; border-top:1px solid var(--border-color);">
-          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:10px;">
+        <div class="adm-subblock">
+          <div class="adm-subblock-head">
             <h3>Briefings para Jogos</h3>
             <button type="button" id="btnToggleFormBriefing" class="btn-outline" data-target-form="formNovoBranding">
               + Cadastrar Novo Briefing
@@ -152,7 +196,7 @@
       </section>
 
       <!-- 2. Controle de Pagamentos e Lista Atual -->
-      <section class="briefing-card">
+      <section id="sec-pagamentos" class="briefing-card adm-section">
         <div class="briefing-header">
           <div>
             <span class="badge-live">FINANCEIRO &amp; LISTA ATUAL</span>
@@ -163,7 +207,7 @@
       </section>
 
       <!-- 3. Benefícios com Imagem ou Vídeo (cadastro abre ao clicar no botão) -->
-      <section class="briefing-card">
+      <section id="sec-beneficios" class="briefing-card adm-section">
         <div class="briefing-header">
           <div>
             <span class="badge-live">VANTAGENS &amp; MÍDIA</span>
@@ -211,7 +255,7 @@
       </section>
 
       <!-- 4. Apoiadores e Lojistas (cadastro de código abre ao clicar no botão) -->
-      <section class="briefing-card">
+      <section id="sec-apoiadores" class="briefing-card adm-section">
         <div class="briefing-header">
           <div>
             <span class="badge-live">PARCEIROS NO CAMPO</span>
@@ -232,7 +276,7 @@
       </section>
 
       <!-- 5. Álbuns com Fotos em Base64 (cadastro abre ao clicar no botão) -->
-      <section class="briefing-card">
+      <section id="sec-albuns" class="briefing-card adm-section">
         <div class="briefing-header">
           <div>
             <span class="badge-live">GALERIA &amp; MÍDIA</span>
@@ -264,7 +308,7 @@
       </section>
 
       <!-- 6. Histórico de Jogos / Listas Antigas -->
-      <section class="briefing-card">
+      <section id="sec-historico" class="briefing-card adm-section">
         <div class="briefing-header">
           <div>
             <span class="badge-live">ARQUIVO DE PARTIDAS</span>
@@ -288,11 +332,11 @@
         <input type="hidden" id="editAlbumId">
 
         <div class="alistamento-form">
-          <div class="form-group" style="flex:2; min-width:200px;">
+          <div class="form-group">
             <label for="editNomeAlbum">Nome do Álbum</label>
             <input type="text" id="editNomeAlbum" required>
           </div>
-          <div class="form-group" style="flex:1; min-width:160px;">
+          <div class="form-group">
             <label for="editCategoriaAlbum">Categoria</label>
             <select id="editCategoriaAlbum" required>
               <option value="JOGOS">Jogos</option>
@@ -314,15 +358,15 @@
           <div id="gridFotosEdicaoAlbum" class="supporters-grid" style="margin-top:6px;"></div>
         </div>
 
-        <div style="display:flex; gap:10px; justify-content:flex-end; flex-wrap:wrap; margin-top:14px;">
+        <div class="adm-action-row" style="justify-content:flex-end;">
           <button type="button" id="btnCancelarEdicaoAlbum" class="btn-outline">Cancelar</button>
           <button type="submit" id="btnSalvarEdicaoAlbum" class="btn-primary">Salvar Alterações</button>
         </div>
       </form>
-    </div>,
+    </div>
   </div>
 
-   <footer class="footer">
+  <footer class="footer">
     <div class="container footer-inner">
       <div>
         <p>© 2026 | Ruínas Bengasi</p>
@@ -336,18 +380,18 @@
         </p>
       </div>
       <div class="footer-links">
+        <a href="index.html">Alistamento</a>
+        <a href="galeria.html">Álbuns &amp; Fotos</a>
         <a href="privacidade.html">Política de Privacidade</a>
-        <a href="privacidade.html#lgpd">Termos LGPD</a>
       </div>
     </div>
   </footer>
 
-
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-  <script src="js/firebase-config.js?v=12"></script>
-  <script src="js/utils.js?v=12"></script>
-  <script src="js/admin.js?v=12"></script>
+  <script src="js/firebase-config.js?v=15"></script>
+  <script src="js/utils.js?v=15"></script>
+  <script src="js/admin.js?v=15"></script>
 </body>
 </html>
