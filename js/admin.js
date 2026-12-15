@@ -17,8 +17,8 @@ document.addEventListener('DOMContentLoaded', () => {
   let albunsAdminCache = [];
   let fotosEdicaoTemporarias = [];
   let configJogoAtual = {
-    dataJogo: '2026-12-12',
-    titulo: 'Sábado 12/12/26 (Manhã)',
+    dataJogo: '19/12/2026',
+    titulo: 'Sábado 19/12/2026 (Manhã)',
     horaPortao: '07h30',
     horaBriefing: '08h15',
     horaGame: '08h30 às 12h00',
@@ -30,6 +30,28 @@ document.addEventListener('DOMContentLoaded', () => {
     especificacaoVideoBase64: '',
     brandingSelecionado: 'PMC Mercenário vs Exército Militar'
   };
+
+  function normalizarDataParaInput(valorData) {
+    const raw = String(valorData || '').trim();
+    const brMatch = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(raw);
+    if (brMatch) {
+      return `${brMatch[3]}-${brMatch[2]}-${brMatch[1]}`;
+    }
+    if (/^\d{4}-\d{2}-\d{2}$/.test(raw)) {
+      return raw;
+    }
+    return '2026-12-19';
+  }
+
+  function formatarDataParaExibicao(valorData) {
+    const raw = String(valorData || '').trim();
+    if (!raw) return '19/12/2026';
+    const isoMatch = /^(\d{4})-(\d{2})-(\d{2})$/.exec(raw);
+    if (isoMatch) {
+      return `${isoMatch[3]}/${isoMatch[2]}/${isoMatch[1]}`;
+    }
+    return raw;
+  }
 
   // Menu Hambúrguer do Comando ADM
   function fecharMenuHamburguer() {
@@ -247,7 +269,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const selectBrand = document.getElementById('selectBrandingJogo');
       const inputUrlVideo = document.getElementById('urlVideoEspecificacao');
 
-      if (inputData && d.dataJogo) inputData.value = d.dataJogo;
+      if (inputData) inputData.value = normalizarDataParaInput(d.dataJogo);
       if (inputTitulo && d.titulo) inputTitulo.value = d.titulo;
       if (inputPortao && d.horaPortao) inputPortao.value = d.horaPortao;
       if (inputBriefing && d.horaBriefing) inputBriefing.value = d.horaBriefing;
@@ -283,6 +305,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const limiteVagas = Math.max(1, Number(document.getElementById('limiteVagasInput')?.value) || 25);
     const limiteMaximoJogadores = Math.max(0, Number(document.getElementById('limiteMaximoJogadoresInput')?.value) || 0);
     const tipoVideo = tipoVideoEspecSelect?.value || 'NENHUM';
+    const dataRaw = (document.getElementById('dataEspecificaJogo')?.value || '').trim();
+    const dataFormatada = formatarDataParaExibicao(dataRaw || '19/12/2026');
 
     let especificacaoVideoUrl = '';
     let especificacaoVideoBase64 = '';
@@ -312,7 +336,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     return {
-      dataJogo: (document.getElementById('dataEspecificaJogo')?.value || '').trim(),
+      dataJogo: dataFormatada,
       titulo: (document.getElementById('tituloListaJogo')?.value || '').trim(),
       horaPortao: (document.getElementById('horaPortaoInput')?.value || '07h30').trim(),
       horaBriefing: (document.getElementById('horaBriefingInput')?.value || '08h15').trim(),
@@ -345,7 +369,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const tetoPorLado = dados.limiteMaximoJogadores > 0
           ? `${Math.floor(dados.limiteMaximoJogadores / 2)} por facção (${dados.limiteMaximoJogadores} total)`
           : 'expansão contínua';
-        alert(`Configuração salva! Início: ${dados.limiteVagas} por facção | Teto: ${tetoPorLado}.`);
+        alert(`Configuração salva (${dados.dataJogo})! Início: ${dados.limiteVagas} por facção | Teto: ${tetoPorLado}.`);
       } catch (err) {
         alert(err.message);
       }
@@ -376,7 +400,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         await db.collection('historico_jogos').add({
-          dataJogo: configJogoAtual.dataJogo || '',
+          dataJogo: formatarDataParaExibicao(configJogoAtual.dataJogo || '19/12/2026'),
           titulo: configJogoAtual.titulo || 'Jogo Anterior',
           horaPortao: configJogoAtual.horaPortao || '07h30',
           horaBriefing: configJogoAtual.horaBriefing || '08h15',
@@ -594,7 +618,7 @@ document.addEventListener('DOMContentLoaded', () => {
     btnGerarNovoLojistaAuto.addEventListener('click', async () => {
       const nomeAuto = gerarNomeAutomaticoLojista();
       const codigoAuto = gerarCodigoUnicoLojista();
-      const dataJogoAtual = String(configJogoAtual.dataJogo || '').trim();
+      const dataJogoAtual = formatarDataParaExibicao(configJogoAtual.dataJogo || '19/12/2026');
 
       await db.collection('lojistas_autorizados').add({
         nome: nomeAuto,
@@ -667,7 +691,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const nomeFinal = (item.nomeLoja || '').trim() || gerarNomeAutomaticoLojista();
     const codigoGerado = gerarCodigoUnicoLojista();
-    const dataJogoAtual = String(item.dataJogo || configJogoAtual.dataJogo || '').trim();
+    const dataJogoAtual = formatarDataParaExibicao(item.dataJogo || configJogoAtual.dataJogo || '19/12/2026');
 
     await db.collection('apoiadores').doc(id).set({
       nomeLoja: nomeFinal,
@@ -915,7 +939,7 @@ document.addEventListener('DOMContentLoaded', () => {
           <div style="padding:14px; margin-bottom:12px; background:#0b0d0e; border:1px solid var(--border-color); border-radius:8px;">
             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
               <div>
-                <span class="badge-live">${escaparHTML(h.dataJogo || 'DATA N/I')}</span>
+                <span class="badge-live">${escaparHTML(formatarDataParaExibicao(h.dataJogo || '19/12/2026'))}</span>
                 <h4 style="margin-top:2px;">${escaparHTML(h.titulo || 'Jogo')}</h4>
               </div>
               <span class="counter">${jogadores.length} inscritos</span>
