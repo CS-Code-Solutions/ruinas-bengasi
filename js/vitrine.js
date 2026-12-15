@@ -6,13 +6,57 @@ document.addEventListener('DOMContentLoaded', () => {
   const CHAVE_PIX = '67.244.853/0001-40';
   const WHATSAPP_ADM = '5551999999999'; // Substituir pelo número real do Leandro Fortuna
 
+  let totalPmcAtual = 0;
+  let totalExercitoAtual = 0;
+
+  // 0. Controle do Banner em Vídeo MP4 (sem imagem/vídeo fantasma ou travamento)
+  const videoFrame = document.querySelector('.video-banner-frame');
+  const videoEl = document.getElementById('bannerVideoMp4');
+  const videoSkeleton = document.getElementById('videoSkeleton');
+
+  if (videoEl && videoFrame) {
+    const marcarVideoPronto = () => {
+      videoFrame.classList.add('has-video');
+      if (videoSkeleton) videoSkeleton.remove();
+    };
+
+    const marcarVideoIndisponivel = () => {
+      videoFrame.classList.remove('has-video');
+      if (videoSkeleton) videoSkeleton.remove();
+    };
+
+    videoEl.addEventListener('loadeddata', marcarVideoPronto);
+    videoEl.addEventListener('canplay', marcarVideoPronto);
+    videoEl.addEventListener('error', marcarVideoIndisponivel);
+
+    if (videoEl.readyState >= 2) {
+      marcarVideoPronto();
+    }
+  }
+
   // 1. Botão Copiar Pix
-  document.getElementById('btnCopiarPix')?.addEventListener('click', async () => {
-    await navigator.clipboard.writeText(CHAVE_PIX);
-    const btn = document.getElementById('btnCopiarPix');
-    btn.textContent = 'CNPJ Copiado!';
-    setTimeout(() => (btn.textContent = 'Copiar CNPJ Pix'), 2500);
-  });
+  const btnCopiarPix = document.getElementById('btnCopiarPix');
+  if (btnCopiarPix && !btnCopiarPix.dataset.bound) {
+    btnCopiarPix.dataset.bound = 'true';
+    btnCopiarPix.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(CHAVE_PIX);
+      } catch (_) {
+        const tempInput = document.createElement('input');
+        tempInput.value = CHAVE_PIX;
+        document.body.appendChild(tempInput);
+        tempInput.select();
+        document.execCommand('copy');
+        document.body.removeChild(tempInput);
+      }
+
+      const textoOriginal = btnCopiarPix.textContent;
+      btnCopiarPix.textContent = 'CNPJ Copiado!';
+      setTimeout(() => {
+        btnCopiarPix.textContent = textoOriginal || 'Copiar CNPJ Pix';
+      }, 2500);
+    });
+  }
 
   // 2. Link direto para enviar comprovante no PV
   const btnComprovante = document.getElementById('btnEnviarComprovante');
@@ -22,41 +66,55 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   // 3. Compartilhar no WhatsApp com preview da página
-  document.getElementById('btnCompartilharWpp')?.addEventListener('click', () => {
-    const urlSite = window.location.origin + window.location.pathname;
-    const texto = encodeURIComponent(
-      `*LISTA ABERTA — RUÍNAS BENGASI AIRSOFT*\n` +
-      `PMC Mercenário x Exército Militar\n` +
-      `Garanta sua vaga na lista em tempo real:\n${urlSite}`
-    );
-    window.open(`https://api.whatsapp.com/send?text=${texto}`, '_blank');
-  });
+  const btnCompartilharWpp = document.getElementById('btnCompartilharWpp');
+  if (btnCompartilharWpp && !btnCompartilharWpp.dataset.bound) {
+    btnCompartilharWpp.dataset.bound = 'true';
+    btnCompartilharWpp.addEventListener('click', () => {
+      const urlBase = window.location.href.split('#')[0].split('?')[0];
+      const texto = encodeURIComponent(
+        `*LISTA ABERTA — RUÍNAS BENGASI AIRSOFT*\n` +
+        `PMC Mercenário x Exército Militar\n` +
+        `Garanta sua vaga na lista em tempo real:\n${urlBase}`
+      );
+      window.open(`https://api.whatsapp.com/send?text=${texto}`, '_blank', 'noopener,noreferrer');
+    });
+  }
 
   // 4. Escuta em Tempo Real da Lista de Inscritos (Firestore)
   db.collection('inscricoes_jogo')
     .orderBy('criadoEm', 'asc')
-    .onSnapshot((snapshot) => {
-      const pmc = [];
-      const exercito = [];
+    .onSnapshot(
+      (snapshot) => {
+        const pmc = [];
+        const exercito = [];
 
-      snapshot.forEach((doc) => {
-        const item = { id: doc.id, ...doc.data() };
-        if (item.faccao === 'PMC') pmc.push(item);
-        else exercito.push(item);
-      });
+        snapshot.forEach((doc) => {
+          const item = { id: doc.id, ...doc.data() };
+          if (item.faccao === 'PMC') pmc.push(item);
+          else exercito.push(item);
+        });
 
-      renderizarSlots('listaPmc', pmc, VAGAS_PMC, 'countPmc');
-      renderizarSlots('listaExercito', exercito, VAGAS_EXERCITO, 'countExercito');
-    });
+        totalPmcAtual = pmc.length;
+        totalExercitoAtual = exercito.length;
+
+        renderizarSlots('listaPmc', pmc, VAGAS_PMC, 'countPmc');
+        renderizarSlots('listaExercito', exercito, VAGAS_EXERCITO, 'countExercito');
+      },
+      (err) => {
+        console.error('Erro ao escutar lista de jogo:', err);
+      }
+    );
 
   function renderizarSlots(elementId, jogadores, totalVagas, counterId) {
     const ul = document.getElementById(elementId);
     const counter = document.getElementById(counterId);
     if (!ul) return;
 
-    counter.textContent = `${jogadores.length}/${totalVagas}`;
-    let html = '';
+    if (counter) {
+      counter.textContent = `${jogadores.length}/${totalVagas}`;
+    }
 
+    let html = '';
     for (let i = 0; i < totalVagas; i++) {
       const jogador = jogadores[i];
       const num = String(i + 1).padStart(2, '0');
@@ -75,104 +133,205 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   // 5. Cadastrar Operador na Lista
-  document.getElementById('formAlistamento')?.addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const nome = document.getElementById('nomeOperador').value.trim();
-    const faccao = document.getElementById('faccaoOperador').value;
-    if (!nome) return;
+  const formAlistamento = document.getElementById('formAlistamento');
+  if (formAlistamento && !formAlistamento.dataset.bound) {
+    formAlistamento.dataset.bound = 'true';
+    formAlistamento.addEventListener('submit', async (e) => {
+      e.preventDefault();
 
-    await db.collection('inscricoes_jogo').add({
-      nome,
-      faccao,
-      pago: false,
-      criadoEm: firebase.firestore.FieldValue.serverTimestamp()
-    });
+      const inputNome = document.getElementById('nomeOperador');
+      const selectFaccao = document.getElementById('faccaoOperador');
+      const btnSubmit = formAlistamento.querySelector('button[type="submit"]');
 
-    document.getElementById('nomeOperador').value = '';
-  });
+      const nome = (inputNome?.value || '').trim();
+      const faccao = selectFaccao?.value || 'PMC';
 
-  // 6. Apoiadores e Lojistas (Aprovados em Tempo Real)
-  db.collection('apoiadores')
-    .where('aprovado', '==', true)
-    .orderBy('criadoEm', 'desc')
-    .onSnapshot((snap) => {
-      const grid = document.getElementById('gridApoiadores');
-      if (!grid) return;
+      if (!nome) return;
 
-      if (snap.empty) {
-        grid.innerHTML = '<p style="color:#9ca3af">Nenhum apoiador confirmado para este jogo ainda.</p>';
+      if (faccao === 'PMC' && totalPmcAtual >= VAGAS_PMC) {
+        alert('As vagas da facção PMC / MERCENÁRIO já foram preenchidas.');
         return;
       }
 
-      grid.innerHTML = snap.docs.map((doc) => {
-        const d = doc.data();
-        const wppLimpo = String(d.whatsapp || '').replace(/\D/g, '');
-        return `
-          <article class="supporter-card">
-            <img src="${d.imagemBase64}" alt="${escaparHTML(d.nomeLoja)}">
-            <div class="supporter-body">
-              <h4>${escaparHTML(d.nomeLoja)}</h4>
-              <p>${escaparHTML(d.servico)}</p>
-              <a href="https://wa.me/55${wppLimpo}" target="_blank" rel="noopener" class="btn-wpp" style="width:100%">Chamar no WhatsApp</a>
-            </div>
-          </article>`;
-      }).join('');
+      if (faccao === 'EXERCITO' && totalExercitoAtual >= VAGAS_EXERCITO) {
+        alert('As vagas da facção EXÉRCITO MILITAR já foram preenchidas.');
+        return;
+      }
+
+      if (btnSubmit) btnSubmit.disabled = true;
+
+      try {
+        await db.collection('inscricoes_jogo').add({
+          nome,
+          faccao,
+          pago: false,
+          criadoEm: firebase.firestore.FieldValue.serverTimestamp()
+        });
+
+        inputNome.value = '';
+      } catch (err) {
+        alert('Não foi possível incluir seu nome na lista: ' + err.message);
+      } finally {
+        if (btnSubmit) btnSubmit.disabled = false;
+      }
     });
+  }
+
+  // 6. Apoiadores e Lojistas (Aprovados em Tempo Real + Anti-Imagem Fantasma)
+  db.collection('apoiadores')
+    .where('aprovado', '==', true)
+    .orderBy('criadoEm', 'desc')
+    .onSnapshot(
+      (snap) => {
+        const grid = document.getElementById('gridApoiadores');
+        if (!grid) return;
+
+        if (snap.empty) {
+          grid.innerHTML = '<p style="color:#9ca3af">Nenhum apoiador confirmado para este jogo ainda.</p>';
+          return;
+        }
+
+        grid.innerHTML = snap.docs.map((doc) => {
+          const d = doc.data();
+          let wppLimpo = String(d.whatsapp || '').replace(/\D/g, '');
+          if (wppLimpo && !wppLimpo.startsWith('55')) {
+            wppLimpo = '55' + wppLimpo;
+          }
+
+          const imgBloco = typeof renderizarImagemSegura === 'function'
+            ? renderizarImagemSegura(d.imagemBase64, d.nomeLoja || 'Apoiador', 'supporter-img')
+            : `<div class="img-frame"><img src="${escaparHTML(d.imagemBase64)}" alt="${escaparHTML(d.nomeLoja)}" class="img-fade is-loaded"></div>`;
+
+          return `
+            <article class="supporter-card">
+              ${imgBloco}
+              <div class="supporter-body">
+                <h4>${escaparHTML(d.nomeLoja)}</h4>
+                <p>${escaparHTML(d.servico)}</p>
+                ${
+                  wppLimpo
+                    ? `<a href="https://wa.me/${wppLimpo}" target="_blank" rel="noopener noreferrer" class="btn-wpp" style="width:100%">Chamar no WhatsApp</a>`
+                    : ''
+                }
+              </div>
+            </article>`;
+        }).join('');
+      },
+      (err) => {
+        console.error('Erro ao carregar apoiadores:', err);
+      }
+    );
 
   // 7. Modais de Lojista Cadastrado vs Solicitação
   const modal = document.getElementById('modalApoiador');
   const campoCodigo = document.getElementById('campoCodigoLojista');
   const tipoInput = document.getElementById('tipoEnvioApoiador');
+  const formApoiador = document.getElementById('formApoiador');
 
-  document.getElementById('btnPostarLojista')?.addEventListener('click', () => {
-    tipoInput.value = 'lojista';
-    campoCodigo.classList.remove('hidden');
-    document.getElementById('modalApoiadorTitulo').textContent = 'Postagem Rápida — Lojista Cadastrado';
-    modal.classList.remove('hidden');
-  });
+  const btnPostarLojista = document.getElementById('btnPostarLojista');
+  if (btnPostarLojista && !btnPostarLojista.dataset.bound) {
+    btnPostarLojista.dataset.bound = 'true';
+    btnPostarLojista.addEventListener('click', () => {
+      if (tipoInput) tipoInput.value = 'lojista';
+      if (campoCodigo) campoCodigo.classList.remove('hidden');
+      const titulo = document.getElementById('modalApoiadorTitulo');
+      if (titulo) titulo.textContent = 'Postagem Rápida — Lojista Cadastrado';
+      if (modal) modal.classList.remove('hidden');
+    });
+  }
 
-  document.getElementById('btnSolicitarApoio')?.addEventListener('click', () => {
-    tipoInput.value = 'solicitacao';
-    campoCodigo.classList.add('hidden');
-    document.getElementById('modalApoiadorTitulo').textContent = 'Solicitar Divulgação no Campo';
-    modal.classList.remove('hidden');
-  });
+  const btnSolicitarApoio = document.getElementById('btnSolicitarApoio');
+  if (btnSolicitarApoio && !btnSolicitarApoio.dataset.bound) {
+    btnSolicitarApoio.dataset.bound = 'true';
+    btnSolicitarApoio.addEventListener('click', () => {
+      if (tipoInput) tipoInput.value = 'solicitacao';
+      if (campoCodigo) campoCodigo.classList.add('hidden');
+      const titulo = document.getElementById('modalApoiadorTitulo');
+      if (titulo) titulo.textContent = 'Solicitar Divulgação no Campo';
+      if (modal) modal.classList.remove('hidden');
+    });
+  }
 
-  document.getElementById('fecharModalApoiador')?.addEventListener('click', () => modal.classList.add('hidden'));
+  const fecharModalApoiador = document.getElementById('fecharModalApoiador');
+  if (fecharModalApoiador && !fecharModalApoiador.dataset.bound) {
+    fecharModalApoiador.dataset.bound = 'true';
+    fecharModalApoiador.addEventListener('click', () => {
+      if (modal) modal.classList.add('hidden');
+    });
+  }
 
-  document.getElementById('formApoiador')?.addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const tipo = tipoInput.value;
-    const codigo = document.getElementById('codigoLojista').value.trim();
-    const nomeLoja = document.getElementById('nomeLoja').value.trim();
-    const whatsapp = document.getElementById('whatsLoja').value.trim();
-    const servico = document.getElementById('textoServico').value.trim();
-    const arquivo = document.getElementById('fotoServico').files[0];
+  if (modal && !modal.dataset.bound) {
+    modal.dataset.bound = 'true';
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) modal.classList.add('hidden');
+    });
+  }
 
-    let aprovadoAutomatico = false;
+  if (formApoiador && !formApoiador.dataset.bound) {
+    formApoiador.dataset.bound = 'true';
+    formApoiador.addEventListener('submit', async (e) => {
+      e.preventDefault();
 
-    if (tipo === 'lojista') {
-      const lojistaSnap = await db.collection('lojistas_autorizados').where('codigo', '==', codigo).where('ativo', '==', true).get();
-      if (lojistaSnap.empty) {
-        alert('Código de lojista inválido. Use o botão "Solicitar Divulgação" para aprovação do ADM.');
+      const btnSubmit = formApoiador.querySelector('button[type="submit"]');
+      const tipo = tipoInput ? tipoInput.value : 'solicitacao';
+      const codigo = (document.getElementById('codigoLojista')?.value || '').trim();
+      const nomeLoja = (document.getElementById('nomeLoja')?.value || '').trim();
+      const whatsapp = (document.getElementById('whatsLoja')?.value || '').trim();
+      const servico = (document.getElementById('textoServico')?.value || '').trim();
+      const arquivo = document.getElementById('fotoServico')?.files?.[0];
+
+      if (!nomeLoja || !servico || !arquivo) {
+        alert('Preencha todos os campos e selecione uma imagem.');
         return;
       }
-      aprovadoAutomatico = true;
-    }
 
-    const imagemBase64 = await compactarImagemBase64(arquivo, 720, 0.7);
+      if (btnSubmit) btnSubmit.disabled = true;
 
-    await db.collection('apoiadores').add({
-      nomeLoja,
-      whatsapp,
-      servico,
-      imagemBase64,
-      aprovado: aprovadoAutomatico,
-      criadoEm: firebase.firestore.FieldValue.serverTimestamp()
+      try {
+        let aprovadoAutomatico = false;
+
+        if (tipo === 'lojista') {
+          if (!codigo) {
+            alert('Informe o código de acesso do lojista.');
+            return;
+          }
+
+          const lojistaSnap = await db
+            .collection('lojistas_autorizados')
+            .where('codigo', '==', codigo)
+            .where('ativo', '==', true)
+            .get();
+
+          if (lojistaSnap.empty) {
+            alert('Código de lojista inválido. Use o botão "Solicitar Divulgação" para aprovação do ADM.');
+            return;
+          }
+          aprovadoAutomatico = true;
+        }
+
+        const imagemBase64 = await compactarImagemBase64(arquivo, 720, 0.7);
+
+        await db.collection('apoiadores').add({
+          nomeLoja,
+          whatsapp,
+          servico,
+          imagemBase64,
+          aprovado: aprovadoAutomatico,
+          criadoEm: firebase.firestore.FieldValue.serverTimestamp()
+        });
+
+        formApoiador.reset();
+        if (modal) modal.classList.add('hidden');
+        alert(
+          aprovadoAutomatico
+            ? 'Aviso publicado na vitrine com sucesso!'
+            : 'Solicitação enviada! Aguarde a liberação do ADM.'
+        );
+      } catch (err) {
+        alert('Erro ao enviar publicação: ' + err.message);
+      } finally {
+        if (btnSubmit) btnSubmit.disabled = false;
+      }
     });
-
-    e.target.reset();
-    modal.classList.add('hidden');
-    alert(aprovadoAutomatico ? 'Aviso publicado na vitrine!' : 'Solicitação enviada! Aguarde a liberação do ADM.');
-  });
+  }
 });
