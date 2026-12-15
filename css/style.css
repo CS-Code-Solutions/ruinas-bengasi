@@ -131,17 +131,21 @@ code {
   z-index: 4;
   display: inline-flex;
   align-items: center;
+  background: transparent;
+  border: none;
+  padding: 0;
+  box-shadow: none;
 }
 
 .brand-logo {
-  width: 64px;
-  height: 64px;
+  width: 68px;
+  height: 68px;
   object-fit: contain;
   border-radius: 0;
   background: transparent;
   padding: 0;
   border: none;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.65);
+  box-shadow: none;
 }
 
 /* Header & Navegação */
