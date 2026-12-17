@@ -115,12 +115,20 @@ document.addEventListener('DOMContentLoaded', () => {
     }).join('');
   }
 
+  const modalAlbum = document.getElementById('modalAlbum');
+  const fecharModalAlbum = document.getElementById('fecharModalAlbum');
+
+  function fecharModalGaleria() {
+    if (!modalAlbum) return;
+    modalAlbum.classList.add('hidden');
+    modalAlbum.style.display = 'none';
+  }
+
   window.abrirAlbumGaleria = (albumId) => {
     const album = albunsCache.find((a) => a.id === albumId);
-    const modal = document.getElementById('modalAlbum');
     const titulo = document.getElementById('tituloModalAlbum');
     const fotosContainer = document.getElementById('fotosModalAlbum');
-    if (!album || !modal || !fotosContainer) return;
+    if (!album || !modalAlbum || !fotosContainer) return;
 
     if (titulo) titulo.textContent = album.nome || 'Álbum';
     const fotos = Array.isArray(album.fotosBase64) ? album.fotosBase64 : [];
@@ -135,19 +143,15 @@ document.addEventListener('DOMContentLoaded', () => {
         `).join('')
       : '<p style="color:#9ca3af;">Este álbum não possui fotos.</p>';
 
-    modal.classList.remove('hidden');
+    modalAlbum.classList.remove('hidden');
+    modalAlbum.style.display = 'flex';
   };
 
-  const modalAlbum = document.getElementById('modalAlbum');
-  const fecharModalAlbum = document.getElementById('fecharModalAlbum');
-
-  fecharModalAlbum?.addEventListener('click', () => {
-    modalAlbum?.classList.add('hidden');
-  });
+  fecharModalAlbum?.addEventListener('click', fecharModalGaleria);
 
   modalAlbum?.addEventListener('click', (e) => {
     if (e.target === modalAlbum) {
-      modalAlbum.classList.add('hidden');
+      fecharModalGaleria();
     }
   });
 
