@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <link rel="icon" type="image/png" href="images/logob.png">
   <link rel="apple-touch-icon" href="images/logob.png">
-  <script src="js/anti-flicker.js?v=30"></script>
+  <script src="js/anti-flicker.js?v=31"></script>
   <title>Ruínas Bengasi Airsoft | Lista de Jogo e Operações</title>
 
   <meta name="description" content="Alistamento oficial Ruínas Bengasi Airsoft. Escolha sua facção (PMC Mercenário x Exército Militar), confira horários e garanta sua vaga.">
@@ -23,7 +23,7 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Black+Ops+One&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=30">
+  <link rel="stylesheet" href="css/style.css?v=31">
 </head>
 <body>
   <!-- Banner MP4 de lado a lado sem borda arredondada e sem texto por trás -->
@@ -197,75 +197,78 @@
     </section>
   </main>
 
-  <!-- Flutuante de Aviso Antes de Abrir o WhatsApp do Comprovante -->
-  <div id="modalComprovanteAviso" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="tituloAvisoComprovante">
+  <!-- Flutuante Padrão do Site para Avisos e Confirmações (Substitui alert nativo) -->
+  <div id="modalAvisoSistema" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="tituloAvisoSistema">
     <div class="modal-content">
       <div class="modal-top">
-        <h3 id="tituloAvisoComprovante">Lembrete do Comprovante</h3>
-        <button type="button" id="fecharModalComprovante" class="btn-close" aria-label="Fechar aviso">&times;</button>
+        <h3 id="tituloAvisoSistema">Aviso</h3>
+        <button type="button" id="fecharModalAvisoSistema" class="btn-close" aria-label="Fechar aviso">&times;</button>
       </div>
-      <div class="info-box" style="margin-bottom:14px;">
-        <strong>Anexe o comprovante na mensagem</strong>
-        <p style="margin-top:6px; color:#e5e7eb;">
-          Para validar sua presença e marcar o selo <strong>💰 PAGO</strong> na lista, lembre-se de <strong>anexar a foto ou PDF do comprovante Pix</strong> na conversa com o ADM e informar seu <strong>Nome / QRA</strong>.
-        </p>
+      <div id="corpoAvisoSistema" class="info-box" style="margin-bottom:14px;">
+        <p id="textoAvisoSistema" style="color:#e5e7eb;"></p>
       </div>
-      <div style="display:flex; gap:10px; flex-wrap:wrap;">
+      <div id="acoesAvisoSistema" style="display:flex; gap:10px; flex-wrap:wrap;">
         <a
-          id="btnConfirmarIrWhatsappComprovante"
+          id="linkAcaoAvisoSistema"
           href="#"
           target="_blank"
           rel="noopener noreferrer"
-          class="btn-wpp"
+          class="btn-wpp hidden"
           style="flex:1; justify-content:center; text-align:center;"
         >
           Abrir WhatsApp do ADM →
         </a>
-        <button type="button" id="btnCancelarComprovante" class="btn-outline">Voltar</button>
+        <button type="button" id="btnOkAvisoSistema" class="btn-primary">Entendido</button>
       </div>
     </div>
   </div>
 
-  <!-- Modal Lojista Cadastrado (Código + WhatsApp) / Solicitação Não Cadastrado -->
-  <div id="modalApoiador" class="modal hidden">
+  <!-- Modal Separado: Área do Lojista (Código + WhatsApp) -->
+  <div id="modalLojista" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="tituloModalLojista">
     <div class="modal-content">
       <div class="modal-top">
-        <h3 id="modalApoiadorTitulo">Confirmar Presença — Área do Lojista</h3>
-        <button type="button" id="fecharModalApoiador" class="btn-close">&times;</button>
+        <h3 id="tituloModalLojista">Área do Lojista — Confirmar Presença</h3>
+        <button type="button" id="fecharModalLojista" class="btn-close" aria-label="Fechar">&times;</button>
       </div>
-      <form id="formApoiador">
-        <input type="hidden" id="tipoEnvioApoiador" value="lojista">
-
-        <div id="campoCodigoLojista" class="form-group">
+      <form id="formLojista">
+        <div class="form-group">
           <label for="codigoLojista">Código de Acesso do Lojista</label>
-          <input type="text" id="codigoLojista" placeholder="Digite seu código fornecido pelo ADM">
+          <input type="text" id="codigoLojista" placeholder="Ex: BENGASI-6582" required>
         </div>
-
-        <div id="campoWhatsConfirmacao" class="form-group">
+        <div class="form-group">
           <label for="whatsConfirmacaoLojista">WhatsApp para Contato</label>
-          <input type="tel" id="whatsConfirmacaoLojista" placeholder="(51) 99999-9999">
+          <input type="tel" id="whatsConfirmacaoLojista" placeholder="(51) 99999-9999" required>
         </div>
+        <button type="submit" id="btnSubmitLojista" class="btn-primary w-full">Confirmar Presença</button>
+      </form>
+    </div>
+  </div>
 
-        <div id="camposSolicitacaoCompleta">
-          <div class="form-group">
-            <label for="nomeLoja">Nome da Loja / Apoiador</label>
-            <input type="text" id="nomeLoja" maxlength="50" placeholder="Ex: Tactical Store RS">
-          </div>
-          <div class="form-group">
-            <label for="whatsLoja">WhatsApp para Contato</label>
-            <input type="tel" id="whatsLoja" placeholder="(51) 99999-9999">
-          </div>
-          <div class="form-group">
-            <label for="textoServico">Serviço / Produtos que levará ao campo</label>
-            <textarea id="textoServico" rows="3" maxlength="180" placeholder="Ex: Estaremos no campo com BBs 0.28g, Green Gas, recarga de HPA e lanches!"></textarea>
-          </div>
-          <div class="form-group">
-            <label for="fotoServico">Foto / Banner do Serviço (Compactação automática)</label>
-            <input type="file" id="fotoServico" accept="image/*">
-          </div>
+  <!-- Modal Separado: Solicitar Divulgação no Campo -->
+  <div id="modalSolicitacaoDivulgacao" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="tituloModalSolicitacao">
+    <div class="modal-content">
+      <div class="modal-top">
+        <h3 id="tituloModalSolicitacao">Solicitar Divulgação no Campo</h3>
+        <button type="button" id="fecharModalSolicitacao" class="btn-close" aria-label="Fechar">&times;</button>
+      </div>
+      <form id="formSolicitacaoDivulgacao">
+        <div class="form-group">
+          <label for="nomeLoja">Nome da Loja / Apoiador</label>
+          <input type="text" id="nomeLoja" maxlength="50" placeholder="Ex: Tactical Store RS" required>
         </div>
-
-        <button type="submit" id="btnSubmitApoiador" class="btn-primary w-full">Confirmar Presença</button>
+        <div class="form-group">
+          <label for="whatsLoja">WhatsApp para Contato</label>
+          <input type="tel" id="whatsLoja" placeholder="(51) 99999-9999" required>
+        </div>
+        <div class="form-group">
+          <label for="textoServico">Serviço / Produtos que levará ao campo</label>
+          <textarea id="textoServico" rows="3" maxlength="180" placeholder="Ex: Estaremos no campo com BBs 0.28g, Green Gas, recarga de HPA e lanches!" required></textarea>
+        </div>
+        <div class="form-group">
+          <label for="fotoServico">Foto / Banner do Serviço (Compactação automática)</label>
+          <input type="file" id="fotoServico" accept="image/*" required>
+        </div>
+        <button type="submit" id="btnSubmitSolicitacao" class="btn-primary w-full">Enviar Publicação</button>
       </form>
     </div>
   </div>
@@ -295,8 +298,8 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-  <script src="js/firebase-config.js?v=30"></script>
-  <script src="js/utils.js?v=30"></script>
-  <script src="js/vitrine.js?v=30"></script>
+  <script src="js/firebase-config.js?v=31"></script>
+  <script src="js/utils.js?v=31"></script>
+  <script src="js/vitrine.js?v=31"></script>
 </body>
 </html>
