@@ -21,7 +21,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const WHATSAPP_ADM = cfg.whatsappAdm || '555185435481';
 
   let limiteInicialVagas = VAGAS_BASE_PADRAO;
-  let limiteMaximoTotalJogadores = 70; // Ex: 70 total = 35 por facção (0 = sem teto)
+  let limiteMaximoTotalJogadores = 70;
 
   let jogadoresPmcCache = [];
   let jogadoresExercitoCache = [];
@@ -101,7 +101,6 @@ document.addEventListener('DOMContentLoaded', () => {
     return raw;
   }
 
-  // Preserva integralmente os 11 dígitos nacionais (DDD + 9 + 8 dígitos) sem remover o 9
   function normalizarTelefoneWhatsapp(telefone) {
     let limpo = String(telefone || '').replace(/\D/g, '');
     if (!limpo) return '';
@@ -127,7 +126,6 @@ document.addEventListener('DOMContentLoaded', () => {
     return Math.max(1, Math.floor(tetoTotal / 2));
   }
 
-  // Abre vagas espelhadas nos dois times (ex: começa em 25/25; ao bater 25 em um lado, abre 26 nos dois até o teto de 35 cada)
   function calcularVagasEspelhadas() {
     const base = Math.max(1, Number(limiteInicialVagas) || VAGAS_BASE_PADRAO);
     const tetoPorLado = obterTetoPorFaccao();
@@ -150,7 +148,7 @@ document.addEventListener('DOMContentLoaded', () => {
     renderizarSlots('listaExercito', jogadoresExercitoCache, vagasEspelhadas, 'countExercito');
   }
 
-  // 0. Controle do Banner em Vídeo MP4 (executa 1 vez e trava no último frame)
+  // 0. Controle do Banner em Vídeo MP4
   const videoFrame = document.getElementById('videoBannerFrame') || document.querySelector('.video-banner-frame');
   const videoEl = document.getElementById('bannerVideoMp4');
   const videoSkeleton = document.getElementById('videoSkeleton');
@@ -249,7 +247,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // 3. Compartilhar no WhatsApp com preview da página
+  // 3. Compartilhar no WhatsApp
   const btnCompartilharWpp = document.getElementById('btnCompartilharWpp');
   if (btnCompartilharWpp && !btnCompartilharWpp.dataset.bound) {
     btnCompartilharWpp.dataset.bound = 'true';
@@ -266,7 +264,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // 4. Escuta em Tempo Real da Lista de Inscritos (Firestore)
+  // 4. Escuta em Tempo Real da Lista de Inscritos
   db.collection('inscricoes_jogo')
     .orderBy('criadoEm', 'asc')
     .onSnapshot(
@@ -470,7 +468,7 @@ document.addEventListener('DOMContentLoaded', () => {
     atualizarExibicaoBriefing();
   });
 
-  // 7. Apoiadores e Lojistas Confirmados na Vitrine (Sem duplicação e sem exibir registros excluídos)
+  // 7. Apoiadores e Lojistas Confirmados na Vitrine (Cada lojista em seu próprio card separado)
   function timestampParaMs(val) {
     if (!val) return 0;
     if (typeof val.toMillis === 'function') return val.toMillis();
@@ -487,10 +485,11 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function chaveUnicaCard(d) {
+    const idDoc = d.id || '';
     const nome = String(d.nomeLoja || d.nome || '').trim().toLowerCase();
     const desc = String(d.servico || d.descricao || '').trim().toLowerCase();
     const wpp = normalizarTelefoneWhatsapp(d.whatsapp);
-    return `${nome}|${desc}|${wpp}`;
+    return `${nome}|${desc}|${wpp}|${idDoc}`;
   }
 
   function renderizarCardsApoiadoresELojistas() {
@@ -530,19 +529,19 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const vistos = new Set();
     const unicos = ordenados.filter((item) => {
-      const chave = chaveUnicaCard(item);
-      if (vistos.has(chave)) return false;
-      vistos.add(chave);
+      const chaveBase = `${String(item.nomeLoja || item.nome || '').trim().toLowerCase()}|${String(item.servico || item.descricao || '').trim().toLowerCase()}|${normalizarTelefoneWhatsapp(item.whatsapp)}`;
+      if (vistos.has(chaveBase)) return false;
+      vistos.add(chaveBase);
       return true;
     });
 
     if (!unicos.length) {
-      grid.innerHTML = '<p style="color:#9ca3af">Nenhum apoiador ou lojista confirmado para este jogo ainda.</p>';
+      grid.innerHTML = '';
       return;
     }
 
-    grid.innerHTML = unicos.map((d) => {
-      const nome = d.nomeLoja || d.nome || 'Lojista Confirmado';
+    grid.innerHTML = unicos.map((d, index) => {
+      const nome = d.nomeLoja || d.nome || `Lojista Confirmado #${index + 1}`;
       const descricao = d.servico || d.descricao || 'Parceiro e lojista confirmado no campo.';
       const imagem = d.imagemBase64 || 'images/banner-share.jpg';
       const wppLimpo = normalizarTelefoneWhatsapp(d.whatsapp);
@@ -552,7 +551,7 @@ document.addEventListener('DOMContentLoaded', () => {
         : `<div class="img-frame"><img src="${escaparHTML(imagem)}" alt="${escaparHTML(nome)}" class="img-fade is-loaded"></div>`;
 
       return `
-        <article class="supporter-card">
+        <article class="supporter-card lojista-card-individual" data-card-key="${escaparHTML(chaveUnicaCard(d))}">
           ${imgBloco}
           <div class="supporter-body">
             <h4>${escaparHTML(nome)}</h4>
