@@ -12,6 +12,68 @@ document.addEventListener('DOMContentLoaded', () => {
   const loginFeedback = document.getElementById('loginFeedbackErro');
   const btnEntrar = document.getElementById('btnEntrarAdm');
 
+  // Flutuante padrão do site para avisos e confirmações do ADM
+  const modalAvisoAdm = document.getElementById('modalAvisoAdm');
+  const tituloAvisoAdm = document.getElementById('tituloAvisoAdm');
+  const corpoAvisoAdm = document.getElementById('corpoAvisoAdm');
+  const btnFecharAvisoAdm = document.getElementById('fecharModalAvisoAdm');
+  const btnCancelarAvisoAdm = document.getElementById('btnCancelarAvisoAdm');
+  const btnConfirmarAvisoAdm = document.getElementById('btnConfirmarAvisoAdm');
+
+  let resolverConfirmacaoAdm = null;
+
+  function fecharModalAvisoAdm(confirmado = false) {
+    if (modalAvisoAdm) {
+      modalAvisoAdm.classList.add('hidden');
+      modalAvisoAdm.style.display = 'none';
+    }
+    if (resolverConfirmacaoAdm) {
+      const resolve = resolverConfirmacaoAdm;
+      resolverConfirmacaoAdm = null;
+      resolve(confirmado);
+    }
+  }
+
+  function abrirAvisoAdm(titulo, htmlMensagem) {
+    if (!modalAvisoAdm) {
+      alert(htmlMensagem.replace(/<[^>]+>/g, ''));
+      return Promise.resolve(true);
+    }
+    return new Promise((resolve) => {
+      resolverConfirmacaoAdm = resolve;
+      if (tituloAvisoAdm) tituloAvisoAdm.textContent = titulo || 'Comando ADM';
+      if (corpoAvisoAdm) corpoAvisoAdm.innerHTML = htmlMensagem;
+      if (btnCancelarAvisoAdm) btnCancelarAvisoAdm.classList.add('hidden');
+      if (btnConfirmarAvisoAdm) btnConfirmarAvisoAdm.textContent = 'Entendido';
+
+      modalAvisoAdm.classList.remove('hidden');
+      modalAvisoAdm.style.display = 'flex';
+    });
+  }
+
+  function abrirConfirmacaoAdm(titulo, htmlMensagem, textoConfirmar = 'Confirmar') {
+    if (!modalAvisoAdm) {
+      return Promise.resolve(confirm(htmlMensagem.replace(/<[^>]+>/g, '')));
+    }
+    return new Promise((resolve) => {
+      resolverConfirmacaoAdm = resolve;
+      if (tituloAvisoAdm) tituloAvisoAdm.textContent = titulo || 'Confirmar Ação';
+      if (corpoAvisoAdm) corpoAvisoAdm.innerHTML = htmlMensagem;
+      if (btnCancelarAvisoAdm) btnCancelarAvisoAdm.classList.remove('hidden');
+      if (btnConfirmarAvisoAdm) btnConfirmarAvisoAdm.textContent = textoConfirmar;
+
+      modalAvisoAdm.classList.remove('hidden');
+      modalAvisoAdm.style.display = 'flex';
+    });
+  }
+
+  btnFecharAvisoAdm?.addEventListener('click', () => fecharModalAvisoAdm(false));
+  btnCancelarAvisoAdm?.addEventListener('click', () => fecharModalAvisoAdm(false));
+  btnConfirmarAvisoAdm?.addEventListener('click', () => fecharModalAvisoAdm(true));
+  modalAvisoAdm?.addEventListener('click', (e) => {
+    if (e.target === modalAvisoAdm) fecharModalAvisoAdm(false);
+  });
+
   let jogadoresCacheAtual = [];
   let apoiadoresCacheAtual = [];
   let albunsAdminCache = [];
@@ -369,9 +431,12 @@ document.addEventListener('DOMContentLoaded', () => {
         const tetoPorLado = dados.limiteMaximoJogadores > 0
           ? `${Math.floor(dados.limiteMaximoJogadores / 2)} por facção (${dados.limiteMaximoJogadores} total)`
           : 'expansão contínua';
-        alert(`Configuração salva (${dados.dataJogo})! Início: ${dados.limiteVagas} por facção | Teto: ${tetoPorLado}.`);
+        await abrirAvisoAdm(
+          'Configuração Salva',
+          `Configuração salva (<strong>${escaparHTML(dados.dataJogo)}</strong>)!<br>Início: <strong>${dados.limiteVagas}</strong> por facção | Teto: <strong>${escaparHTML(tetoPorLado)}</strong>.`
+        );
       } catch (err) {
-        alert(err.message);
+        await abrirAvisoAdm('Atenção', escaparHTML(err.message));
       }
     });
   }
@@ -391,13 +456,16 @@ document.addEventListener('DOMContentLoaded', () => {
       try {
         const novaConfig = await obterDadosFormularioJogo();
         if (!novaConfig.dataJogo || !novaConfig.titulo) {
-          alert('Informe a Data do Jogo e o Título/Turno da nova lista.');
+          await abrirAvisoAdm('Campos Obrigatórios', 'Informe a <strong>Data do Jogo</strong> e o <strong>Título/Turno</strong> da nova lista.');
           return;
         }
 
-        if (!confirm(`Arquivar a lista atual no histórico, ocultar parceiros da vitrine até confirmarem presença e iniciar a lista de "${novaConfig.titulo}" (${novaConfig.dataJogo})?`)) {
-          return;
-        }
+        const ok = await abrirConfirmacaoAdm(
+          'Arquivar e Abrir Nova Lista',
+          `Arquivar a lista atual no histórico, ocultar parceiros da vitrine até confirmarem presença e iniciar a lista de <strong>${escaparHTML(novaConfig.titulo)}</strong> (${escaparHTML(novaConfig.dataJogo)})?`,
+          'Arquivar e Abrir'
+        );
+        if (!ok) return;
 
         await db.collection('historico_jogos').add({
           dataJogo: formatarDataParaExibicao(configJogoAtual.dataJogo || '19/12/2026'),
@@ -422,7 +490,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
         await limparColecaoCompleta('inscricoes_jogo');
 
-        // Mantém os parceiros/lojistas cadastrados, removendo apenas da vitrine até confirmarem presença
         const apoiadoresSnap = await db.collection('apoiadores').get();
         if (!apoiadoresSnap.empty) {
           const batchApo = db.batch();
@@ -453,9 +520,12 @@ document.addEventListener('DOMContentLoaded', () => {
           listaAtivaData: novaConfig.dataJogo
         }, { merge: true });
 
-        alert('Lista arquivada, parceiros mantidos no cadastro (fora da vitrine até confirmarem presença) e nova lista aberta!');
+        await abrirAvisoAdm(
+          'Nova Lista Aberta',
+          'Lista arquivada, parceiros mantidos no cadastro (fora da vitrine até confirmarem presença) e nova lista aberta!'
+        );
       } catch (err) {
-        alert('Erro ao arquivar/criar nova lista: ' + err.message);
+        await abrirAvisoAdm('Erro', `Erro ao arquivar/criar nova lista: ${escaparHTML(err.message)}`);
       }
     });
   }
@@ -481,7 +551,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
       e.target.reset();
       ocultarFormularioAposSalvar('formNovoBranding', 'btnToggleFormBriefing', '+ Cadastrar Novo Briefing');
-      alert('Briefing cadastrado!');
+      await abrirAvisoAdm('Briefing Salvo', 'Briefing cadastrado com sucesso!');
     });
   }
 
@@ -537,11 +607,12 @@ document.addEventListener('DOMContentLoaded', () => {
       brandingSelecionado: nomeBranding,
       atualizadoEm: firebase.firestore.FieldValue.serverTimestamp()
     }, { merge: true });
-    alert(`Briefing "${nomeBranding}" selecionado para o jogo!`);
+    await abrirAvisoAdm('Briefing Ativo', `Briefing <strong>${escaparHTML(nomeBranding)}</strong> selecionado para o jogo!`);
   };
 
   window.excluirBranding = async (id) => {
-    if (!confirm('Excluir este briefing?')) return;
+    const ok = await abrirConfirmacaoAdm('Excluir Briefing', 'Deseja realmente excluir este briefing?', 'Excluir');
+    if (!ok) return;
     await db.collection('brandings_jogo').doc(id).delete();
   };
 
@@ -585,7 +656,8 @@ document.addEventListener('DOMContentLoaded', () => {
   };
 
   window.excluirJogador = async (id) => {
-    if (!confirm('Remover este operador da lista?')) return;
+    const ok = await abrirConfirmacaoAdm('Remover Operador', 'Deseja remover este operador da lista?', 'Remover');
+    if (!ok) return;
     await db.collection('inscricoes_jogo').doc(id).delete();
   };
 
@@ -634,7 +706,10 @@ document.addEventListener('DOMContentLoaded', () => {
         criadoEm: firebase.firestore.FieldValue.serverTimestamp()
       });
 
-      alert(`Lojista gerado automaticamente!\nNome: ${nomeAuto}\nCódigo: ${codigoAuto}`);
+      await abrirAvisoAdm(
+        'Lojista Gerado',
+        `Lojista gerado automaticamente!<br><strong>Nome:</strong> ${escaparHTML(nomeAuto)}<br><strong>Código:</strong> <code>${escaparHTML(codigoAuto)}</code>`
+      );
     });
   }
 
@@ -729,11 +804,15 @@ document.addEventListener('DOMContentLoaded', () => {
       });
     }
 
-    alert(`Lojista aceito para o jogo da semana!\nNome: ${nomeFinal}\nCódigo automático: ${codigoGerado}\nUse "WhatsApp" no card para mandar direto ao número cadastrado.`);
+    await abrirAvisoAdm(
+      'Lojista Aceito',
+      `Lojista aceito para o jogo da semana!<br><strong>Nome:</strong> ${escaparHTML(nomeFinal)}<br><strong>Código automático:</strong> <code>${escaparHTML(codigoGerado)}</code><br>Use <strong>WhatsApp</strong> no card para mandar direto ao número cadastrado.`
+    );
   };
 
   window.excluirApoiador = async (id) => {
-    if (!confirm('Excluir esta postagem de apoiador/lojista?')) return;
+    const ok = await abrirConfirmacaoAdm('Excluir Postagem', 'Excluir esta postagem de apoiador/lojista?', 'Excluir');
+    if (!ok) return;
 
     const item = apoiadoresCacheAtual.find((x) => x.id === id);
     await db.collection('apoiadores').doc(id).delete();
@@ -786,8 +865,9 @@ document.addEventListener('DOMContentLoaded', () => {
         e.target.reset();
         if (statusEl) statusEl.textContent = 'Álbum publicado com sucesso!';
         ocultarFormularioAposSalvar('formCriarAlbum', 'btnToggleFormAlbum', '+ Criar Novo Álbum');
+        await abrirAvisoAdm('Álbum Publicado', 'Álbum publicado com sucesso na galeria!');
       } catch (err) {
-        alert('Erro ao publicar álbum: ' + err.message);
+        await abrirAvisoAdm('Erro', `Erro ao publicar álbum: ${escaparHTML(err.message)}`);
       } finally {
         if (btn) btn.disabled = false;
       }
@@ -879,10 +959,15 @@ document.addEventListener('DOMContentLoaded', () => {
     fotosEdicaoTemporarias = Array.isArray(album.fotosBase64) ? [...album.fotosBase64] : [];
     renderizarFotosEdicaoAlbum();
     modal.classList.remove('hidden');
+    modal.style.display = 'flex';
   };
 
   function fecharModalEdicaoAlbum() {
-    document.getElementById('modalEditarAlbum')?.classList.add('hidden');
+    const modal = document.getElementById('modalEditarAlbum');
+    if (modal) {
+      modal.classList.add('hidden');
+      modal.style.display = 'none';
+    }
     fotosEdicaoTemporarias = [];
   }
 
@@ -919,7 +1004,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         if (fotosAtualizadas.length > 30) {
-          alert('Limite máximo de 30 fotos por álbum. Remova algumas fotos antes de salvar.');
+          await abrirAvisoAdm('Limite Excedido', 'Limite máximo de 30 fotos por álbum. Remova algumas fotos antes de salvar.');
           return;
         }
 
@@ -932,9 +1017,9 @@ document.addEventListener('DOMContentLoaded', () => {
         });
 
         fecharModalEdicaoAlbum();
-        alert('Álbum atualizado com sucesso!');
+        await abrirAvisoAdm('Álbum Atualizado', 'Álbum atualizado com sucesso!');
       } catch (err) {
-        alert('Erro ao atualizar álbum: ' + err.message);
+        await abrirAvisoAdm('Erro', `Erro ao atualizar álbum: ${escaparHTML(err.message)}`);
       } finally {
         if (btn) btn.disabled = false;
       }
@@ -942,7 +1027,8 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   window.excluirAlbum = async (id) => {
-    if (!confirm('Tem certeza que deseja excluir este álbum permanentemente?')) return;
+    const ok = await abrirConfirmacaoAdm('Excluir Álbum', 'Tem certeza que deseja excluir este álbum permanentemente?', 'Excluir');
+    if (!ok) return;
     await db.collection('albuns').doc(id).delete();
   };
 
