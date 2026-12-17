@@ -86,9 +86,9 @@
             <code id="chavePixTexto">67.244.853/0001-40</code>
             <button type="button" id="btnCopiarPix" class="btn-copy">Copiar CNPJ Pix</button>
           </div>
-          <a id="btnEnviarComprovante" href="#" target="_blank" rel="noopener" class="link-comprovante">
+          <button type="button" id="btnEnviarComprovante" class="link-comprovante">
             Enviar comprovante no PV do ADM →
-          </a>
+          </button>
         </div>
 
         <div class="info-box map-box">
@@ -196,6 +196,35 @@
       <div id="gridApoiadores" class="supporters-grid"></div>
     </section>
   </main>
+
+  <!-- Flutuante de Aviso Antes de Abrir o WhatsApp do Comprovante -->
+  <div id="modalComprovanteAviso" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="tituloAvisoComprovante">
+    <div class="modal-content">
+      <div class="modal-top">
+        <h3 id="tituloAvisoComprovante">Lembrete do Comprovante</h3>
+        <button type="button" id="fecharModalComprovante" class="btn-close" aria-label="Fechar aviso">&times;</button>
+      </div>
+      <div class="info-box" style="margin-bottom:14px;">
+        <strong>Anexe o comprovante na mensagem</strong>
+        <p style="margin-top:6px; color:#e5e7eb;">
+          Para validar sua presença e marcar o selo <strong>💰 PAGO</strong> na lista, lembre-se de <strong>anexar a foto ou PDF do comprovante Pix</strong> na conversa com o ADM e informar seu <strong>Nome / QRA</strong>.
+        </p>
+      </div>
+      <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <a
+          id="btnConfirmarIrWhatsappComprovante"
+          href="#"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="btn-wpp"
+          style="flex:1; justify-content:center; text-align:center;"
+        >
+          Abrir WhatsApp do ADM →
+        </a>
+        <button type="button" id="btnCancelarComprovante" class="btn-outline">Voltar</button>
+      </div>
+    </div>
+  </div>
 
   <!-- Modal Lojista Cadastrado (Código + WhatsApp) / Solicitação Não Cadastrado -->
   <div id="modalApoiador" class="modal hidden">
