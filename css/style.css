@@ -623,6 +623,37 @@ input:focus, select:focus, textarea:focus {
   white-space: nowrap;
 }
 
+/* Separação explícita entre o card de solicitação e os cards individuais de cada lojista */
+.supporters-wrapper {
+  margin-top: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.solicitacao-card-box {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  padding: 20px;
+}
+
+.lojistas-separados-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+  gap: 18px;
+}
+
+.lojista-card-individual {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+}
+
 /* Apoiadores, Benefícios & Galeria */
 .supporters-section,
 .section-block {
