@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <script src="js/anti-flicker.js?v=12"></script>
+  <script src="js/anti-flicker.js?v=31"></script>
   <title>Álbuns &amp; Fotos | Ruínas Bengasi Airsoft</title>
 
   <meta name="description" content="Confira os álbuns oficiais de jogos, operadores e eventos do campo Ruínas Bengasi Airsoft.">
-<link rel="icon" type="image/png" href="images/logob.png">
-<link rel="apple-touch-icon" href="images/logob.png">
+  <link rel="icon" type="image/png" href="images/logob.png">
+  <link rel="apple-touch-icon" href="images/logob.png">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Ruínas Bengasi Airsoft">
   <meta property="og:title" content="Álbuns &amp; Fotos — Ruínas Bengasi Airsoft">
@@ -23,13 +23,13 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Black+Ops+One&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=12">
+  <link rel="stylesheet" href="css/style.css?v=31">
 </head>
 <body>
   <!-- Banner MP4 no topo com o logo no canto (sem texto sobreposto) -->
   <section class="hero-video-stage" aria-label="Banner em vídeo do campo">
     <div id="videoBannerFrame" class="video-banner-frame hero-video-frame" title="Clique para reproduzir novamente">
-      <div id="videoSkeleton" class="img-skeleton">CARREGANDO BANNER TÁTICO...</div>
+      <div id="videoSkeleton" class="video-skeleton"></div>
       <video
         id="bannerVideoMp4"
         class="video-banner-media"
@@ -87,12 +87,12 @@
     </section>
   </main>
 
-  <!-- Modal Visualização de Álbum -->
-  <div id="modalAlbum" class="modal hidden">
-    <div class="modal-content" style="max-width:760px; max-height:88vh; overflow-y:auto;">
+  <!-- Modal Visualização de Álbum (Padrão do Site) -->
+  <div id="modalAlbum" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="tituloModalAlbum">
+    <div class="modal-content" style="max-width:760px;">
       <div class="modal-top">
         <h3 id="tituloModalAlbum">Álbum</h3>
-        <button type="button" id="fecharModalAlbum" class="btn-close">&times;</button>
+        <button type="button" id="fecharModalAlbum" class="btn-close" aria-label="Fechar álbum">&times;</button>
       </div>
       <div id="fotosModalAlbum" class="supporters-grid"></div>
     </div>
@@ -104,7 +104,7 @@
     <button type="button" id="btnAceitarLgpd" class="btn-primary">Concordo</button>
   </div>
 
-      <footer class="footer">
+  <footer class="footer">
     <div class="container footer-inner">
       <div>
         <p>© 2026 | Ruínas Bengasi</p>
@@ -125,13 +125,11 @@
     </div>
   </footer>
 
-
-
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-  <script src="js/firebase-config.js?v=12"></script>
-  <script src="js/utils.js?v=12"></script>
-  <script src="js/galeria.js?v=12"></script>
+  <script src="js/firebase-config.js?v=31"></script>
+  <script src="js/utils.js?v=31"></script>
+  <script src="js/galeria.js?v=31"></script>
 </body>
 </html>
