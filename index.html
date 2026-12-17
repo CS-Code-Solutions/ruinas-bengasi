@@ -180,20 +180,23 @@
       </div>
     </section>
 
-    <!-- Mural de Apoiadores e Lojistas no Campo -->
-    <section class="supporters-section briefing-card">
-      <div class="section-head">
-        <div>
-          <h3>Apoiadores &amp; Lojistas Confirmados no Campo</h3>
-          <p>Equipamentos, BBs, manutenção e alimentação presentes neste jogo</p>
-        </div>
-        <div class="supporter-actions">
-          <button type="button" id="btnPostarLojista" class="btn-outline">Área do Lojista</button>
-          <button type="button" id="btnSolicitarApoio" class="btn-secondary">Solicitar Divulgação</button>
+    <!-- Bloco Separado: Solicitação de Divulgação & Área do Lojista -->
+    <section class="supporters-wrapper" aria-label="Apoiadores e lojistas">
+      <div class="solicitacao-card-box">
+        <div class="section-head" style="margin-bottom:0;">
+          <div>
+            <h3>Apoiadores &amp; Lojistas Confirmados no Campo</h3>
+            <p>Equipamentos, BBs, manutenção e alimentação presentes neste jogo</p>
+          </div>
+          <div class="supporter-actions">
+            <button type="button" id="btnPostarLojista" class="btn-outline">Área do Lojista</button>
+            <button type="button" id="btnSolicitarApoio" class="btn-secondary">Solicitar Divulgação</button>
+          </div>
         </div>
       </div>
 
-      <div id="gridApoiadores" class="supporters-grid"></div>
+      <!-- Grade onde cada lojista/apoiador tem seu próprio card separado -->
+      <div id="gridApoiadores" class="lojistas-separados-grid"></div>
     </section>
   </main>
 
