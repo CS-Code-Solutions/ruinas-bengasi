@@ -1,7 +1,18 @@
 document.addEventListener('DOMContentLoaded', () => {
-  verificarConsentimentoLGPD();
-  if (typeof ativarProtecaoAntiCopia === 'function') {
-    ativarProtecaoAntiCopia();
+  try {
+    if (typeof verificarConsentimentoLGPD === 'function') {
+      verificarConsentimentoLGPD();
+    }
+  } catch (err) {
+    console.warn('Aviso LGPD:', err);
+  }
+
+  try {
+    if (typeof ativarProtecaoAntiCopia === 'function') {
+      ativarProtecaoAntiCopia();
+    }
+  } catch (err) {
+    console.warn('Aviso anti-cópia:', err);
   }
 
   const cfg = window.BENGASI_CONFIG || {};
@@ -188,15 +199,26 @@ document.addEventListener('DOMContentLoaded', () => {
     btnIrWhatsappComprovante.href = `https://api.whatsapp.com/send?phone=${foneAdm}&text=${msg}`;
   }
 
+  function abrirModalComprovante() {
+    atualizarLinkWhatsappComprovante();
+    if (modalComprovante) {
+      modalComprovante.classList.remove('hidden');
+      modalComprovante.style.display = 'flex';
+    }
+  }
+
   function fecharModalComprovante() {
-    modalComprovante?.classList.add('hidden');
+    if (modalComprovante) {
+      modalComprovante.classList.add('hidden');
+      modalComprovante.style.display = 'none';
+    }
   }
 
   if (btnComprovante && !btnComprovante.dataset.bound) {
     btnComprovante.dataset.bound = 'true';
-    btnComprovante.addEventListener('click', () => {
-      atualizarLinkWhatsappComprovante();
-      modalComprovante?.classList.remove('hidden');
+    btnComprovante.addEventListener('click', (e) => {
+      e.preventDefault();
+      abrirModalComprovante();
     });
   }
 
