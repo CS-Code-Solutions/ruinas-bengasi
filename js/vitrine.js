@@ -170,13 +170,45 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // 2. Link direto para enviar comprovante no PV
+  // 2. Flutuante de lembrete antes de enviar comprovante no PV do ADM
   const btnComprovante = document.getElementById('btnEnviarComprovante');
-  if (btnComprovante) {
-    const msg = encodeURIComponent('Fala Leandro! Segue meu comprovante do Pix para o jogo no Ruínas Bengasi.');
+  const modalComprovante = document.getElementById('modalComprovanteAviso');
+  const btnFecharComprovante = document.getElementById('fecharModalComprovante');
+  const btnCancelarComprovante = document.getElementById('btnCancelarComprovante');
+  const btnIrWhatsappComprovante = document.getElementById('btnConfirmarIrWhatsappComprovante');
+
+  function atualizarLinkWhatsappComprovante() {
+    if (!btnIrWhatsappComprovante) return;
+    const nomeOperador = (document.getElementById('nomeOperador')?.value || '').trim();
+    const saudacaoOperador = nomeOperador ? ` (${nomeOperador})` : '';
+    const msg = encodeURIComponent(
+      `Fala Leandro! Segue meu comprovante do Pix${saudacaoOperador} para validar minha presença no jogo no Ruínas Bengasi.`
+    );
     const foneAdm = normalizarTelefoneWhatsapp(WHATSAPP_ADM);
-    btnComprovante.href = `https://api.whatsapp.com/send?phone=${foneAdm}&text=${msg}`;
+    btnIrWhatsappComprovante.href = `https://api.whatsapp.com/send?phone=${foneAdm}&text=${msg}`;
   }
+
+  function fecharModalComprovante() {
+    modalComprovante?.classList.add('hidden');
+  }
+
+  if (btnComprovante && !btnComprovante.dataset.bound) {
+    btnComprovante.dataset.bound = 'true';
+    btnComprovante.addEventListener('click', () => {
+      atualizarLinkWhatsappComprovante();
+      modalComprovante?.classList.remove('hidden');
+    });
+  }
+
+  btnFecharComprovante?.addEventListener('click', fecharModalComprovante);
+  btnCancelarComprovante?.addEventListener('click', fecharModalComprovante);
+  btnIrWhatsappComprovante?.addEventListener('click', () => {
+    atualizarLinkWhatsappComprovante();
+    fecharModalComprovante();
+  });
+  modalComprovante?.addEventListener('click', (e) => {
+    if (e.target === modalComprovante) fecharModalComprovante();
+  });
 
   // 3. Compartilhar no WhatsApp com preview da página
   const btnCompartilharWpp = document.getElementById('btnCompartilharWpp');
