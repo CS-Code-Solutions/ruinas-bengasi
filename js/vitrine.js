@@ -47,6 +47,50 @@ document.addEventListener('DOMContentLoaded', () => {
     limiteMaximoJogadores: 70
   };
 
+  // Flutuante padrão do site para avisos e confirmação de WhatsApp
+  const modalAviso = document.getElementById('modalAvisoSistema');
+  const tituloAviso = document.getElementById('tituloAvisoSistema');
+  const textoAviso = document.getElementById('textoAvisoSistema');
+  const linkAcaoAviso = document.getElementById('linkAcaoAvisoSistema');
+  const btnFecharAviso = document.getElementById('fecharModalAvisoSistema');
+  const btnOkAviso = document.getElementById('btnOkAvisoSistema');
+
+  function fecharModalAviso() {
+    if (!modalAviso) return;
+    modalAviso.classList.add('hidden');
+    modalAviso.style.display = 'none';
+  }
+
+  function abrirFlutuanteAviso({ titulo = 'Aviso', mensagem = '', whatsappUrl = '', textoBotaoWpp = 'Abrir WhatsApp do ADM →' }) {
+    if (!modalAviso) {
+      alert(mensagem);
+      return;
+    }
+    if (tituloAviso) tituloAviso.textContent = titulo;
+    if (textoAviso) textoAviso.innerHTML = mensagem;
+
+    if (linkAcaoAviso) {
+      if (whatsappUrl) {
+        linkAcaoAviso.href = whatsappUrl;
+        linkAcaoAviso.textContent = textoBotaoWpp;
+        linkAcaoAviso.classList.remove('hidden');
+      } else {
+        linkAcaoAviso.href = '#';
+        linkAcaoAviso.classList.add('hidden');
+      }
+    }
+
+    modalAviso.classList.remove('hidden');
+    modalAviso.style.display = 'flex';
+  }
+
+  btnFecharAviso?.addEventListener('click', fecharModalAviso);
+  btnOkAviso?.addEventListener('click', fecharModalAviso);
+  linkAcaoAviso?.addEventListener('click', fecharModalAviso);
+  modalAviso?.addEventListener('click', (e) => {
+    if (e.target === modalAviso) fecharModalAviso();
+  });
+
   function formatarDataExibicao(valorData) {
     const raw = String(valorData || '').trim();
     if (!raw) return '19/12/2026';
@@ -183,54 +227,27 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // 2. Flutuante de lembrete antes de enviar comprovante no PV do ADM
   const btnComprovante = document.getElementById('btnEnviarComprovante');
-  const modalComprovante = document.getElementById('modalComprovanteAviso');
-  const btnFecharComprovante = document.getElementById('fecharModalComprovante');
-  const btnCancelarComprovante = document.getElementById('btnCancelarComprovante');
-  const btnIrWhatsappComprovante = document.getElementById('btnConfirmarIrWhatsappComprovante');
-
-  function atualizarLinkWhatsappComprovante() {
-    if (!btnIrWhatsappComprovante) return;
-    const nomeOperador = (document.getElementById('nomeOperador')?.value || '').trim();
-    const saudacaoOperador = nomeOperador ? ` (${nomeOperador})` : '';
-    const msg = encodeURIComponent(
-      `Fala Leandro! Segue meu comprovante do Pix${saudacaoOperador} para validar minha presença no jogo no Ruínas Bengasi.`
-    );
-    const foneAdm = normalizarTelefoneWhatsapp(WHATSAPP_ADM);
-    btnIrWhatsappComprovante.href = `https://api.whatsapp.com/send?phone=${foneAdm}&text=${msg}`;
-  }
-
-  function abrirModalComprovante() {
-    atualizarLinkWhatsappComprovante();
-    if (modalComprovante) {
-      modalComprovante.classList.remove('hidden');
-      modalComprovante.style.display = 'flex';
-    }
-  }
-
-  function fecharModalComprovante() {
-    if (modalComprovante) {
-      modalComprovante.classList.add('hidden');
-      modalComprovante.style.display = 'none';
-    }
-  }
-
   if (btnComprovante && !btnComprovante.dataset.bound) {
     btnComprovante.dataset.bound = 'true';
     btnComprovante.addEventListener('click', (e) => {
       e.preventDefault();
-      abrirModalComprovante();
+      const nomeOperador = (document.getElementById('nomeOperador')?.value || '').trim();
+      const saudacaoOperador = nomeOperador ? ` (${nomeOperador})` : '';
+      const msg = encodeURIComponent(
+        `Fala Leandro! Segue meu comprovante do Pix${saudacaoOperador} para validar minha presença no jogo no Ruínas Bengasi.`
+      );
+      const foneAdm = normalizarTelefoneWhatsapp(WHATSAPP_ADM);
+      const wppUrl = `https://api.whatsapp.com/send?phone=${foneAdm}&text=${msg}`;
+
+      abrirFlutuanteAviso({
+        titulo: 'Lembrete do Comprovante',
+        mensagem:
+          'Para validar sua presença e marcar o selo <strong>💰 PAGO</strong> na lista, lembre-se de <strong>anexar a foto ou PDF do comprovante Pix</strong> na conversa com o ADM e informar seu <strong>Nome / QRA</strong>.',
+        whatsappUrl: wppUrl,
+        textoBotaoWpp: 'Abrir WhatsApp do ADM →'
+      });
     });
   }
-
-  btnFecharComprovante?.addEventListener('click', fecharModalComprovante);
-  btnCancelarComprovante?.addEventListener('click', fecharModalComprovante);
-  btnIrWhatsappComprovante?.addEventListener('click', () => {
-    atualizarLinkWhatsappComprovante();
-    fecharModalComprovante();
-  });
-  modalComprovante?.addEventListener('click', (e) => {
-    if (e.target === modalComprovante) fecharModalComprovante();
-  });
 
   // 3. Compartilhar no WhatsApp com preview da página
   const btnCompartilharWpp = document.getElementById('btnCompartilharWpp');
@@ -321,11 +338,17 @@ document.addEventListener('DOMContentLoaded', () => {
       const tetoPorLado = obterTetoPorFaccao();
       if (tetoPorLado > 0) {
         if (faccao === 'PMC' && totalPmcAtual >= tetoPorLado) {
-          alert(`As ${tetoPorLado} vagas máximas da facção PMC / MERCENÁRIO já foram preenchidas.`);
+          abrirFlutuanteAviso({
+            titulo: 'Limite de Vagas Atingido',
+            mensagem: `As <strong>${tetoPorLado}</strong> vagas máximas da facção <strong>PMC / MERCENÁRIO</strong> já foram preenchidas.`
+          });
           return;
         }
         if (faccao === 'EXERCITO' && totalExercitoAtual >= tetoPorLado) {
-          alert(`As ${tetoPorLado} vagas máximas da facção EXÉRCITO MILITAR já foram preenchidas.`);
+          abrirFlutuanteAviso({
+            titulo: 'Limite de Vagas Atingido',
+            mensagem: `As <strong>${tetoPorLado}</strong> vagas máximas da facção <strong>EXÉRCITO MILITAR</strong> já foram preenchidas.`
+          });
           return;
         }
       }
@@ -342,7 +365,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
         inputNome.value = '';
       } catch (err) {
-        alert('Não foi possível incluir seu nome na lista: ' + err.message);
+        abrirFlutuanteAviso({
+          titulo: 'Erro no Alistamento',
+          mensagem: `Não foi possível incluir seu nome na lista: ${escaparHTML(err.message)}`
+        });
       } finally {
         if (btnSubmit) btnSubmit.disabled = false;
       }
@@ -572,168 +598,171 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     );
 
-  // 8. Modais de Confirmar Presença (Apenas Código + WhatsApp) vs Solicitar Divulgação
-  const modal = document.getElementById('modalApoiador');
-  const campoCodigo = document.getElementById('campoCodigoLojista');
-  const campoWhatsConfirmacao = document.getElementById('campoWhatsConfirmacao');
-  const camposSolicitacaoCompleta = document.getElementById('camposSolicitacaoCompleta');
-  const tipoInput = document.getElementById('tipoEnvioApoiador');
-  const formApoiador = document.getElementById('formApoiador');
-
-  const inputCodigoLojista = document.getElementById('codigoLojista');
-  const inputWhatsConfirmacao = document.getElementById('whatsConfirmacaoLojista');
-  const inputNomeLoja = document.getElementById('nomeLoja');
-  const inputWhatsLoja = document.getElementById('whatsLoja');
-  const inputTextoServico = document.getElementById('textoServico');
-  const inputFotoServico = document.getElementById('fotoServico');
-
-  function configurarModoModalApoiador(modo) {
-    const isLojista = modo === 'lojista';
-    if (tipoInput) tipoInput.value = modo;
-
-    if (campoCodigo) campoCodigo.classList.toggle('hidden', !isLojista);
-    if (campoWhatsConfirmacao) campoWhatsConfirmacao.classList.toggle('hidden', !isLojista);
-    if (camposSolicitacaoCompleta) camposSolicitacaoCompleta.classList.toggle('hidden', isLojista);
-
-    const titulo = document.getElementById('modalApoiadorTitulo');
-    if (titulo) {
-      titulo.textContent = isLojista
-        ? 'Confirmar Presença — Área do Lojista'
-        : 'Solicitar Divulgação no Campo';
-    }
-
-    const btnSubmit = document.getElementById('btnSubmitApoiador');
-    if (btnSubmit) {
-      btnSubmit.textContent = isLojista ? 'Confirmar Presença' : 'Enviar Publicação';
-    }
-
-    if (inputCodigoLojista) inputCodigoLojista.required = isLojista;
-    if (inputWhatsConfirmacao) inputWhatsConfirmacao.required = isLojista;
-
-    if (inputNomeLoja) inputNomeLoja.required = !isLojista;
-    if (inputWhatsLoja) inputWhatsLoja.required = !isLojista;
-    if (inputTextoServico) inputTextoServico.required = !isLojista;
-    if (inputFotoServico) inputFotoServico.required = !isLojista;
-  }
+  // 8. Modais Separados: Área do Lojista vs Solicitar Divulgação
+  const modalLojista = document.getElementById('modalLojista');
+  const modalSolicitacao = document.getElementById('modalSolicitacaoDivulgacao');
 
   const btnPostarLojista = document.getElementById('btnPostarLojista');
+  const btnSolicitarApoio = document.getElementById('btnSolicitarApoio');
+
+  const fecharModalLojista = document.getElementById('fecharModalLojista');
+  const fecharModalSolicitacao = document.getElementById('fecharModalSolicitacao');
+
+  const formLojista = document.getElementById('formLojista');
+  const formSolicitacao = document.getElementById('formSolicitacaoDivulgacao');
+
+  function abrirModal(el) {
+    if (!el) return;
+    el.classList.remove('hidden');
+    el.style.display = 'flex';
+  }
+
+  function fecharModal(el) {
+    if (!el) return;
+    el.classList.add('hidden');
+    el.style.display = 'none';
+  }
+
   if (btnPostarLojista && !btnPostarLojista.dataset.bound) {
     btnPostarLojista.dataset.bound = 'true';
     btnPostarLojista.addEventListener('click', () => {
-      configurarModoModalApoiador('lojista');
-      if (modal) modal.classList.remove('hidden');
+      fecharModal(modalSolicitacao);
+      abrirModal(modalLojista);
     });
   }
 
-  const btnSolicitarApoio = document.getElementById('btnSolicitarApoio');
   if (btnSolicitarApoio && !btnSolicitarApoio.dataset.bound) {
     btnSolicitarApoio.dataset.bound = 'true';
     btnSolicitarApoio.addEventListener('click', () => {
-      configurarModoModalApoiador('solicitacao');
-      if (modal) modal.classList.remove('hidden');
+      fecharModal(modalLojista);
+      abrirModal(modalSolicitacao);
     });
   }
 
-  const fecharModalApoiador = document.getElementById('fecharModalApoiador');
-  if (fecharModalApoiador && !fecharModalApoiador.dataset.bound) {
-    fecharModalApoiador.dataset.bound = 'true';
-    fecharModalApoiador.addEventListener('click', () => {
-      if (modal) modal.classList.add('hidden');
-    });
-  }
+  fecharModalLojista?.addEventListener('click', () => fecharModal(modalLojista));
+  fecharModalSolicitacao?.addEventListener('click', () => fecharModal(modalSolicitacao));
 
-  if (modal && !modal.dataset.bound) {
-    modal.dataset.bound = 'true';
-    modal.addEventListener('click', (e) => {
-      if (e.target === modal) modal.classList.add('hidden');
-    });
-  }
+  modalLojista?.addEventListener('click', (e) => {
+    if (e.target === modalLojista) fecharModal(modalLojista);
+  });
 
-  if (formApoiador && !formApoiador.dataset.bound) {
-    formApoiador.dataset.bound = 'true';
-    formApoiador.addEventListener('submit', async (e) => {
+  modalSolicitacao?.addEventListener('click', (e) => {
+    if (e.target === modalSolicitacao) fecharModal(modalSolicitacao);
+  });
+
+  if (formLojista && !formLojista.dataset.bound) {
+    formLojista.dataset.bound = 'true';
+    formLojista.addEventListener('submit', async (e) => {
       e.preventDefault();
 
-      const btnSubmit = document.getElementById('btnSubmitApoiador') || formApoiador.querySelector('button[type="submit"]');
-      const tipo = tipoInput ? tipoInput.value : 'lojista';
-      const codigo = (inputCodigoLojista?.value || '').trim();
-      const whatsConfirmacao = (inputWhatsConfirmacao?.value || '').trim();
+      const btnSubmit = document.getElementById('btnSubmitLojista') || formLojista.querySelector('button[type="submit"]');
+      const codigo = (document.getElementById('codigoLojista')?.value || '').trim();
+      const whatsConfirmacao = (document.getElementById('whatsConfirmacaoLojista')?.value || '').trim();
 
-      const nomeDigitado = (inputNomeLoja?.value || '').trim();
-      const whatsDigitado = (inputWhatsLoja?.value || '').trim();
-      const servicoDigitado = (inputTextoServico?.value || '').trim();
-      const arquivo = inputFotoServico?.files?.[0];
+      if (!codigo || !whatsConfirmacao) {
+        abrirFlutuanteAviso({
+          titulo: 'Dados Incompletos',
+          mensagem: 'Informe o <strong>código de acesso</strong> e o <strong>WhatsApp</strong> para confirmar presença.'
+        });
+        return;
+      }
 
       if (btnSubmit) btnSubmit.disabled = true;
 
       try {
         const dataJogoAtual = formatarDataExibicao(configAtualCache.dataJogo || configAtualCache.listaAtivaData || '19/12/2026');
 
-        if (tipo === 'lojista') {
-          if (!codigo || !whatsConfirmacao) {
-            alert('Informe o código de acesso e o WhatsApp para confirmar presença.');
-            return;
-          }
+        const lojistaSnap = await db
+          .collection('lojistas_autorizados')
+          .where('codigo', '==', codigo)
+          .where('ativo', '==', true)
+          .get();
 
-          const lojistaSnap = await db
-            .collection('lojistas_autorizados')
-            .where('codigo', '==', codigo)
-            .where('ativo', '==', true)
-            .get();
+        if (lojistaSnap.empty) {
+          abrirFlutuanteAviso({
+            titulo: 'Código Não Encontrado',
+            mensagem: 'Código de lojista inválido ou inativo. Use <strong>Solicitar Divulgação</strong> para enviar seu cadastro à aprovação do ADM.'
+          });
+          return;
+        }
 
-          if (lojistaSnap.empty) {
-            alert('Código de lojista inválido. Use o botão "Solicitar Divulgação" para aprovação do ADM.');
-            return;
-          }
+        const lojistaDoc = lojistaSnap.docs[0];
+        const anterior = lojistaDoc.data() || {};
 
-          const lojistaDoc = lojistaSnap.docs[0];
-          const anterior = lojistaDoc.data() || {};
+        let solicitacaoAnterior = null;
+        if (anterior.apoiadorId) {
+          const apoDoc = await db.collection('apoiadores').doc(anterior.apoiadorId).get();
+          if (apoDoc.exists) solicitacaoAnterior = apoDoc.data();
+        }
 
-          let solicitacaoAnterior = null;
-          if (anterior.apoiadorId) {
-            const apoDoc = await db.collection('apoiadores').doc(anterior.apoiadorId).get();
-            if (apoDoc.exists) solicitacaoAnterior = apoDoc.data();
-          }
+        const nomeFinal = anterior.nome || solicitacaoAnterior?.nomeLoja || 'Lojista Confirmado';
+        const servicoFinal = anterior.descricao || solicitacaoAnterior?.servico || 'Parceiro e lojista confirmado no campo.';
+        const imagemFinal = anterior.imagemBase64 || solicitacaoAnterior?.imagemBase64 || 'images/banner-share.jpg';
 
-          const nomeFinal = anterior.nome || solicitacaoAnterior?.nomeLoja || 'Lojista Confirmado';
-          const servicoFinal = anterior.descricao || solicitacaoAnterior?.servico || 'Parceiro e lojista confirmado no campo.';
-          const imagemFinal = anterior.imagemBase64 || solicitacaoAnterior?.imagemBase64 || 'images/banner-share.jpg';
+        await lojistaDoc.ref.set({
+          nome: nomeFinal,
+          whatsapp: whatsConfirmacao,
+          descricao: servicoFinal,
+          imagemBase64: imagemFinal,
+          viaCodigo: true,
+          exibirNaVitrine: true,
+          ativo: true,
+          dataJogo: dataJogoAtual,
+          atualizadoEm: firebase.firestore.FieldValue.serverTimestamp()
+        }, { merge: true });
 
-          await lojistaDoc.ref.set({
-            nome: nomeFinal,
+        if (anterior.apoiadorId) {
+          await db.collection('apoiadores').doc(anterior.apoiadorId).set({
+            nomeLoja: nomeFinal,
             whatsapp: whatsConfirmacao,
-            descricao: servicoFinal,
+            servico: servicoFinal,
             imagemBase64: imagemFinal,
-            viaCodigo: true,
+            aprovado: true,
             exibirNaVitrine: true,
-            ativo: true,
-            dataJogo: dataJogoAtual,
-            atualizadoEm: firebase.firestore.FieldValue.serverTimestamp()
+            dataJogo: dataJogoAtual
           }, { merge: true });
-
-          if (anterior.apoiadorId) {
-            await db.collection('apoiadores').doc(anterior.apoiadorId).set({
-              nomeLoja: nomeFinal,
-              whatsapp: whatsConfirmacao,
-              servico: servicoFinal,
-              imagemBase64: imagemFinal,
-              aprovado: true,
-              exibirNaVitrine: true,
-              dataJogo: dataJogoAtual
-            }, { merge: true });
-          }
-
-          formApoiador.reset();
-          if (modal) modal.classList.add('hidden');
-          alert(`Presença confirmada para ${nomeFinal}! Dados carregados do cadastro anterior.`);
-          return;
         }
 
-        if (!nomeDigitado || !servicoDigitado || !arquivo) {
-          alert('Preencha todos os campos e selecione uma imagem.');
-          return;
-        }
+        formLojista.reset();
+        fecharModal(modalLojista);
+        abrirFlutuanteAviso({
+          titulo: 'Presença Confirmada',
+          mensagem: `Presença confirmada para <strong>${escaparHTML(nomeFinal)}</strong>! Seu card já está ativo na vitrine deste jogo.`
+        });
+      } catch (err) {
+        abrirFlutuanteAviso({
+          titulo: 'Erro ao Confirmar',
+          mensagem: `Não foi possível confirmar presença: ${escaparHTML(err.message)}`
+        });
+      } finally {
+        if (btnSubmit) btnSubmit.disabled = false;
+      }
+    });
+  }
 
+  if (formSolicitacao && !formSolicitacao.dataset.bound) {
+    formSolicitacao.dataset.bound = 'true';
+    formSolicitacao.addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const btnSubmit = document.getElementById('btnSubmitSolicitacao') || formSolicitacao.querySelector('button[type="submit"]');
+      const nomeDigitado = (document.getElementById('nomeLoja')?.value || '').trim();
+      const whatsDigitado = (document.getElementById('whatsLoja')?.value || '').trim();
+      const servicoDigitado = (document.getElementById('textoServico')?.value || '').trim();
+      const arquivo = document.getElementById('fotoServico')?.files?.[0];
+
+      if (!nomeDigitado || !servicoDigitado || !arquivo) {
+        abrirFlutuanteAviso({
+          titulo: 'Campos Obrigatórios',
+          mensagem: 'Preencha todos os campos e selecione uma imagem para enviar a solicitação.'
+        });
+        return;
+      }
+
+      if (btnSubmit) btnSubmit.disabled = true;
+
+      try {
+        const dataJogoAtual = formatarDataExibicao(configAtualCache.dataJogo || configAtualCache.listaAtivaData || '19/12/2026');
         const imagemBase64 = await compactarImagemBase64(arquivo, 720, 0.7);
 
         await db.collection('apoiadores').add({
@@ -748,11 +777,17 @@ document.addEventListener('DOMContentLoaded', () => {
           criadoEm: firebase.firestore.FieldValue.serverTimestamp()
         });
 
-        formApoiador.reset();
-        if (modal) modal.classList.add('hidden');
-        alert('Solicitação enviada! Ela aparecerá na vitrine após aceita pelo ADM para o jogo da semana.');
+        formSolicitacao.reset();
+        fecharModal(modalSolicitacao);
+        abrirFlutuanteAviso({
+          titulo: 'Solicitação Enviada',
+          mensagem: 'Solicitação enviada! Ela aparecerá na vitrine após aceita pelo ADM para o jogo da semana.'
+        });
       } catch (err) {
-        alert('Erro ao enviar publicação: ' + err.message);
+        abrirFlutuanteAviso({
+          titulo: 'Erro ao Enviar',
+          mensagem: `Erro ao enviar publicação: ${escaparHTML(err.message)}`
+        });
       } finally {
         if (btnSubmit) btnSubmit.disabled = false;
       }
