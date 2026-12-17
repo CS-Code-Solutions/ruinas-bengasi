@@ -5,12 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <link rel="icon" type="image/png" href="images/logob.png">
   <link rel="apple-touch-icon" href="images/logob.png">
-  <script src="js/anti-flicker.js?v=26"></script>
+  <script src="js/anti-flicker.js?v=31"></script>
   <title>Comando ADM | Ruínas Bengasi Airsoft</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Black+Ops+One&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=26">
-  <link rel="stylesheet" href="css/admin.css?v=26">
+  <link rel="stylesheet" href="css/style.css?v=31">
+  <link rel="stylesheet" href="css/admin.css?v=31">
 </head>
 <body class="admin-page-body">
   <!-- Cabeçalho apenas quando o painel autenticado estiver aberto -->
@@ -300,9 +300,26 @@
     </div>
   </main>
 
+  <!-- Flutuante Padrão do Site para Avisos e Confirmações do ADM -->
+  <div id="modalAvisoAdm" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="tituloAvisoAdm">
+    <div class="modal-content">
+      <div class="modal-top">
+        <h3 id="tituloAvisoAdm">Comando ADM</h3>
+        <button type="button" id="fecharModalAvisoAdm" class="btn-close" aria-label="Fechar aviso">&times;</button>
+      </div>
+      <div class="info-box" style="margin-bottom:14px;">
+        <div id="corpoAvisoAdm" style="color:#e5e7eb; font-size:0.92rem;"></div>
+      </div>
+      <div style="display:flex; gap:10px; justify-content:flex-end; flex-wrap:wrap;">
+        <button type="button" id="btnCancelarAvisoAdm" class="btn-outline hidden">Cancelar</button>
+        <button type="button" id="btnConfirmarAvisoAdm" class="btn-primary">Entendido</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Modal Editar Álbum (Renomear, Categoria, Remover ou Adicionar Fotos) -->
   <div id="modalEditarAlbum" class="modal hidden">
-    <div class="modal-content" style="max-width:680px; max-height:90vh; overflow-y:auto;">
+    <div class="modal-content" style="max-width:680px;">
       <div class="modal-top">
         <h3>Editar Álbum</h3>
         <button type="button" id="fecharModalEditarAlbum" class="btn-close">&times;</button>
@@ -370,8 +387,8 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-  <script src="js/firebase-config.js?v=26"></script>
-  <script src="js/utils.js?v=26"></script>
-  <script src="js/admin.js?v=26"></script>
+  <script src="js/firebase-config.js?v=31"></script>
+  <script src="js/utils.js?v=31"></script>
+  <script src="js/admin.js?v=31"></script>
 </body>
 </html>
